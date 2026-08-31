@@ -100,7 +100,6 @@ public class CompleteBalancingTest {
   }
   
   public void testFactor2() {
-    final Map<AbstractVertex, Long> beforeBrv = PiBRV.compute(topGraph, BRVMethod.LCM);
     balancer.balanceFirings(topGraph, subGraph, 2);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
     assertEquals(Long.valueOf(2), brv.get(this.subGraph));

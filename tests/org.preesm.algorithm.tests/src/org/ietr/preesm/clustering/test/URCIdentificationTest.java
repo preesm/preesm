@@ -87,7 +87,7 @@ public class URCIdentificationTest {
     // Create a chained actors PiGraph
     createChainedActorsPiGraph();
 
-    final URCHeuristic heuristic = (URCHeuristic) HeuristicGetter.getHeuristic("urc");
+    final URCHeuristic heuristic = (URCHeuristic) HeuristicGetter.getHeuristic(HeuristicGetter.URC_IDENTIFIER);
     heuristic.initHeuristicParameters(topGraph, null, null, null);
 
     identificationResults = ClusterIdentifier.buildHorizontalClusters(topGraph, null, null, heuristic, false);
