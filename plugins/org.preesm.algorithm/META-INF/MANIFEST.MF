@@ -42,6 +42,11 @@ Bundle-ClassPath: .
 Export-Package: org.preesm.algorithm.schedule.model,
  org.preesm.algorithm.schedule.model.impl,
  org.preesm.algorithm.schedule.model.util,
+Export-Package: org.preesm.algorithm,
+ org.preesm.algorithm.clustering,
+ org.preesm.algorithm.clustering.balancing,
+ org.preesm.algorithm.clustering.heuristics,
+ org.preesm.algorithm.clustering.identification,
  org.preesm.algorithm.memalloc.model,
  org.preesm.algorithm.memalloc.model.impl,
  org.preesm.algorithm.memalloc.model.util,
@@ -55,13 +60,13 @@ Export-Package: org.preesm.algorithm.schedule.model,
  org.preesm.algorithm.synthesis.evaluation.energy,
  org.preesm.algorithm.synthesis.evaluation.latency,
  org.preesm.algorithm.synthesis.memalloc,
- org.preesm.algorithm.synthesis.memalloc.allocation,
  org.preesm.algorithm.synthesis.memalloc.meg,
+ org.preesm.algorithm.synthesis.memalloc.meg.allocation,
  org.preesm.algorithm.synthesis.memalloc.script,
  org.preesm.algorithm.synthesis.schedule,
  org.preesm.algorithm.synthesis.schedule.algos,
  org.preesm.algorithm.synthesis.schedule.transform,
  org.preesm.algorithm.synthesis.timer
-Bundle-RequiredExecutionEnvironment: JavaSE-1.8
+Bundle-RequiredExecutionEnvironment: JavaSE-25
 Bundle-ActivationPolicy: lazy
 Bundle-Activator: org.preesm.algorithm.PreesmAlgorithmPlugin
