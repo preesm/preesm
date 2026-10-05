@@ -50,7 +50,7 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import org.eclipse.core.runtime.Path;
 import org.eclipse.emf.common.util.EList;
-import org.preesm.algorithm.clustering.ClusterHelper;
+import org.preesm.algorithm.clustering.ClusteringHelper;
 import org.preesm.algorithm.codegen.idl.ActorPrototypes;
 import org.preesm.algorithm.codegen.idl.Prototype;
 import org.preesm.algorithm.codegen.model.CodeGenArgument;
@@ -188,7 +188,7 @@ public class StaticPiMM2MapperDAGVisitor extends PiMMSwitch<Boolean> {
     setDAGVertexPropertiesFromPiMM(actor, vertex);
     // Set hierarchical refinement if AbstractActor is a cluster
     if (actor.isCluster()) {
-      vertex.setPropertyValue(ClusterHelper.PISDF_ACTOR_IS_CLUSTER, true);
+      vertex.setPropertyValue(ClusteringHelper.PISDF_ACTOR_IS_CLUSTER, true);
     }
     // Add the vertex to the DAG
     this.result.addVertex(vertex);
