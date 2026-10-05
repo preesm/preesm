@@ -39,8 +39,9 @@ package org.ietr.preesm.clustering.test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -62,6 +63,7 @@ import org.preesm.model.pisdf.brv.PiBRV;
 import org.preesm.model.pisdf.check.CheckerErrorLevel;
 import org.preesm.model.pisdf.check.PiGraphConsistenceChecker;
 import org.preesm.model.pisdf.factory.PiMMUserFactory;
+import org.preesm.model.pisdf.util.PiSDFSubgraphBuilder;
 
 /**
  * @author dgageot
@@ -254,10 +256,10 @@ public class CompleteBalancingTest {
     outputProd.setExpression(1);
 
     // Regroup under the same hierarchy actors B and C
-    final Set<AbstractActor> set = new HashSet<>();
-    set.add(actorB);
-    set.add(actorC);
-    this.subGraph = ClusterCreator.create(topGraph, set, "subgraph_0");
+    final List<AbstractActor> list = new ArrayList<>();
+    list.add(actorB);
+    list.add(actorC);
+    this.subGraph = new PiSDFSubgraphBuilder(topGraph, list, "subgraph_0").build();
 
     // Check consistency of the graph (throw exception if recoverable or fatal error)
     final PiGraphConsistenceChecker pgcc = new PiGraphConsistenceChecker(CheckerErrorLevel.FATAL_ANALYSIS,

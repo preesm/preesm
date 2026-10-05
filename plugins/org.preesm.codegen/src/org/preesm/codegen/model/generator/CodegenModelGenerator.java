@@ -596,7 +596,6 @@ public class CodegenModelGenerator extends AbstractCodegenModelGenerator {
             + " Associate a refinement to this actor before generating code.");
     };
 
-<<<<<<< HEAD
       // prepare option for SrDAGOutsideFetcher
       final Map<String, Object> outsideFetcherOption = new LinkedHashMap<>();
       outsideFetcherOption.put("dagVertex", dagVertex);
@@ -645,26 +644,6 @@ public class CodegenModelGenerator extends AbstractCodegenModelGenerator {
         operatorBlock.getInitBlock().getCodeElts().add(globalBufferDeclarationCall);
       }
       final RegisterSetUpAction registerSetUpActionFunctionCall = generateRegisterSetUpFunctionCall(dagVertex,
-=======
-    // Generate the loop functionCall
-    final Prototype loopPrototype = prototypes.getLoopPrototype();
-    if (loopPrototype == null) {
-      throw new PreesmRuntimeException("The actor " + dagVertex + " has no loop interface in its IDL refinement.");
-    }
-    if (!loopPrototype.getIsStandardC()) {
-      throw new PreesmRuntimeException("The actor " + dagVertex + " has a non standard C refinement.");
-    }
-    // adding the call to the FPGA load functions only once. The printFpgaLoad will
-    // return a no-null string only with the right printer and nothing for the others
-    // Visit all codeElements already present in the InitBlock
-    final EList<CodeElt> codeElts = operatorBlock.getInitBlock().getCodeElts();
-    if (codeElts.isEmpty()) {
-      final FpgaLoadAction fpgaLoadActionFunctionCalls = generateFpgaLoadFunctionCalls(dagVertex, loopPrototype, false);
-      // Add the function call to load the hardware accelerators into the FPGA (when needed)
-      operatorBlock.getInitBlock().getCodeElts().add(fpgaLoadActionFunctionCalls);
-      // Add also the GlobalBufferDeclaration just after the fpga load, before the loop
-      final GlobalBufferDeclaration globalBufferDeclarationCall = generateGlobalBufferDeclaration(dagVertex,
->>>>>>> 05453b8c6 (Adding more smoothly cluster codegen in codegen2 + removing old cluster codegen files)
           loopPrototype, false);
       operatorBlock.getInitBlock().getCodeElts().add(globalBufferDeclarationCall);
     }
