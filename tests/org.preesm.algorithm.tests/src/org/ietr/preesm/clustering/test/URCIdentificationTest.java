@@ -50,7 +50,6 @@ import static org.junit.Assert.assertTrue;
 import org.preesm.algorithm.clustering.heuristics.HeuristicGetter;
 import org.preesm.algorithm.clustering.identification.ClusterIdentifier;
 import org.preesm.algorithm.clustering.identification.URCHeuristic;
-import org.preesm.commons.logger.PreesmLogger;
 import org.preesm.model.pisdf.AbstractActor;
 import org.preesm.model.pisdf.DataInputPort;
 import org.preesm.model.pisdf.DataInterface;
@@ -101,20 +100,6 @@ public class URCIdentificationTest {
       existingChain.add(clusterActorList);
 
     }
-
-    // Debug
-    String log = "[";
-    for (final List<AbstractActor> chain : existingChain) {
-      log += "[";
-      for (final AbstractActor a : chain) {
-        log += a.getName() + ", ";
-      }
-      log += "]";
-
-    }
-    log += "]";
-    PreesmLogger.getLogger().info(log);
-
   }
 
   /**

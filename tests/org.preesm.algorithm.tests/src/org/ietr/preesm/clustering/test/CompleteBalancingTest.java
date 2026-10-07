@@ -170,7 +170,7 @@ public class CompleteBalancingTest {
     assertTrue(isBrdPresentInCluster);
 
     final BroadcastActor brdInCluster = (BroadcastActor) cluster.getActors().stream()
-        .filter(a -> a instanceof BroadcastActor).toList().getFirst();
+        .filter(BroadcastActor.class::isInstance).toList().getFirst();
 
     assertEquals(1, brdInCluster.getDataInputPorts().getFirst().getExpression().evaluateAsLong());
     assertEquals(256 / 4, brdInCluster.getDataOutputPorts().getFirst().getExpression().evaluateAsLong());
