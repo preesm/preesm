@@ -50,7 +50,9 @@ import org.preesm.commons.logger.PreesmLogger;
 import org.preesm.model.pisdf.AbstractActor;
 import org.preesm.model.pisdf.AbstractVertex;
 import org.preesm.model.pisdf.BroadcastActor;
+import org.preesm.model.pisdf.DataInputInterface;
 import org.preesm.model.pisdf.DataInputPort;
+import org.preesm.model.pisdf.DataOutputInterface;
 import org.preesm.model.pisdf.DataOutputPort;
 import org.preesm.model.pisdf.DataPort;
 import org.preesm.model.pisdf.Delay;
@@ -607,17 +609,14 @@ public class PiMMSRVerticesLinker {
       if (setterDelayActor == null) {
         throw new PreesmRuntimeException("Setter actor [" + delayActor.getName() + "_setter] not found.");
       }
-      final Long setterRV = brv.get(setterDelayActor);
 
-      final Fifo incomingFifo = setterDelayActor.getDataInputPort().getIncomingFifo();
-      final AbstractActor setterActor = incomingFifo.getSourcePort().getContainingActor();
-      final String setterName = setterActor.getName();
-      final Expression setterRateExpression = incomingFifo.getSourcePort().getPortRateExpression();
-      final long setterRate = setterRateExpression.evaluateAsLong();
+      Fifo incomingFifo = setterDelayActor.getDataInputPort().getIncomingFifo();
+      AbstractActor setterActor = incomingFifo.getSourcePort().getContainingActor();
+      long setterRate = incomingFifo.getSourcePort().getPortRateExpression().evaluateAsLong();
       if (setterActor instanceof final InitActor initActor) {
         final InitActor init = PiMMUserFactory.instance.createInitActor();
         init.getDataOutputPorts().add(PiMMUserFactory.instance.createDataOutputPort());
-        init.setName(this.graphPrefixe + setterName);
+        init.setName(this.graphPrefixe + setterActor.getName());
         init.getDataOutputPort().setName(this.sinkPort.getName());
         init.setLevel(initActor.getLevel());
         init.getDataOutputPort().setExpression(setterRate);
@@ -633,12 +632,28 @@ public class PiMMSRVerticesLinker {
         }
         resultGraph.addActor(init);
         sourceSet.add(new SourceConnection(init, setterRate, this.sinkPort.getName()));
+
       } else {
+        final boolean wasPigraph = setterActor instanceof PiGraph;
+        while (setterActor instanceof final PiGraph innerSetterGraph) {
+          final DataOutputInterface innerDoi = (DataOutputInterface) innerSetterGraph
+              .lookupVertex(incomingFifo.getSourcePort().getName());
+          setterActor = innerDoi.getDataPort().getOppositePort().getContainingActor();
+          incomingFifo = innerDoi.getDataPort().getFifo();
+          setterRate = incomingFifo.getSourcePort().getPortRateExpression().evaluateAsLong();
+        }
+
+        final long setterRV = brv.get(setterActor);
+        // TODO: Fix this
+        if (wasPigraph && setterRV > 1) {
+          throw new PreesmRuntimeException(
+              "Setter in subgraph with RV > 1 is not supported yet (" + setterActor.getName() + ").");
+        }
         final IntegerName iN = new IntegerName(setterRV - 1);
         for (long i = 0; i < setterRV; ++i) {
           final InitActor init = PiMMUserFactory.instance.createInitActor();
           init.getDataOutputPorts().add(PiMMUserFactory.instance.createDataOutputPort());
-          final String name = setterName + "_init_" + iN.toString(i);
+          final String name = setterActor.getName() + "_init_" + iN.toString(i);
           init.setName(name);
           init.getDataOutputPort().setName(this.sinkPort.getName());
           init.getDataOutputPort().setExpression(setterRate);
@@ -706,16 +721,13 @@ public class PiMMSRVerticesLinker {
       if (getterDelayActor == null) {
         throw new PreesmRuntimeException("Getter actor [" + delayActor.getName() + "_setter] not found.");
       }
-      final Long brvGetter = brv.get(getterDelayActor);
 
-      final Fifo outgoingFifo = getterDelayActor.getDataOutputPort().getOutgoingFifo();
-      final AbstractActor getterActor = outgoingFifo.getTargetPort().getContainingActor();
-      final String getterName = getterActor.getName();
-      final Expression getterRateExpression = outgoingFifo.getTargetPort().getPortRateExpression();
-      final long getterRate = getterRateExpression.evaluateAsLong();
+      Fifo outgoingFifo = getterDelayActor.getDataOutputPort().getOutgoingFifo();
+      AbstractActor getterActor = outgoingFifo.getTargetPort().getContainingActor();
+      long getterRate = outgoingFifo.getTargetPort().getPortRateExpression().evaluateAsLong();
       if (getterActor instanceof final EndActor endActor) {
         final EndActor end = PiMMUserFactory.instance.createEndActor();
-        end.setName(this.graphPrefixe + getterName);
+        end.setName(this.graphPrefixe + getterActor.getName());
         end.getDataInputPorts().add(PiMMUserFactory.instance.createDataInputPort());
         end.getDataInputPort().setName(this.sourcePort.getName());
         end.getDataInputPort().setExpression(getterRate);
@@ -731,11 +743,26 @@ public class PiMMSRVerticesLinker {
         resultGraph.addActor(end);
         sinkSet.add(new SinkConnection(end, getterRate, this.sourcePort.getName()));
       } else {
-        final IntegerName iN = new IntegerName(brvGetter - 1);
-        for (long i = 0; i < brvGetter; ++i) {
+        final boolean wasPigraph = getterActor instanceof PiGraph;
+        while (getterActor instanceof final PiGraph innerGetterGraph) {
+          final DataInputInterface innerDii = (DataInputInterface) innerGetterGraph
+              .lookupVertex(outgoingFifo.getTargetPort().getName());
+          getterActor = innerDii.getDataPort().getOppositePort().getContainingActor();
+          outgoingFifo = innerDii.getDataPort().getFifo();
+          getterRate = outgoingFifo.getTargetPort().getPortRateExpression().evaluateAsLong();
+        }
+
+        final long getterRV = brv.get(getterActor);
+        // TODO: Fix this
+        if (wasPigraph && getterRV > 1) {
+          throw new PreesmRuntimeException(
+              "Setter in subgraph with RV > 1 is not supported yet (" + getterActor.getName() + ").");
+        }
+        final IntegerName iN = new IntegerName(getterRV - 1);
+        for (long i = 0; i < getterRV; ++i) {
           final EndActor end = PiMMUserFactory.instance.createEndActor();
           end.getDataInputPorts().add(PiMMUserFactory.instance.createDataInputPort());
-          final String name = getterName + "_end_" + iN.toString(i);
+          final String name = getterActor.getName() + "_end_" + iN.toString(i);
           end.setName(name);
           end.getDataInputPort().setName(this.sourcePort.getName());
           end.getDataInputPort().setExpression(getterRate);

@@ -61,6 +61,7 @@ import org.preesm.model.pisdf.ConfigInputPort;
 import org.preesm.model.pisdf.ConfigOutputPort;
 import org.preesm.model.pisdf.DataInputInterface;
 import org.preesm.model.pisdf.DataInputPort;
+import org.preesm.model.pisdf.DataInterface;
 import org.preesm.model.pisdf.DataOutputPort;
 import org.preesm.model.pisdf.DataPort;
 import org.preesm.model.pisdf.Delay;
@@ -352,10 +353,26 @@ public class PiSDFToSingleRate extends PiMMSwitch<Boolean> {
    *          Either "_init_" or "_end_" depending on whether we are dealing with Init / End of the Delay
    * @return List of actors corresponding to the setter / getter actors of the Delay.
    */
-  private List<AbstractVertex> generateList(final DataPort port, final AbstractActor actor, final String suffixe) {
+  private List<AbstractVertex> generateList(final DataPort port, AbstractActor actor, final String suffixe) {
     final List<AbstractVertex> list = new ArrayList<>();
     // 0. Get RV value of the Actor
-    final long actorRV = this.brv.get(actor);
+    final long actorRV;
+
+    // When setter is a PiGraph, given actor is srdag actor, need to get original actor from PiGraph
+    // When getter is a PiGraph, given actor a pigraph, need to get actor
+
+    // If getter actor is PiGraph
+    while (actor instanceof final PiGraph graph) {
+      final DataInterface di = (DataInterface) graph.lookupVertex(port.getOppositePort().getName());
+      actor = di.getDataPort().getOppositePort().getContainingActor();
+    }
+
+    // In case setter was a pigraph with RV=1, need to use the original source.
+    if (!this.brv.containsKey(actor)) {
+      actor = PreesmCopyTracker.getSource(actor);
+    }
+    actorRV = this.brv.get(actor);
+
     // 1. Find matched actors
     final IntegerName iN = new IntegerName(actorRV - 1);
     for (long i = 0; i < actorRV; ++i) {
@@ -370,7 +387,7 @@ public class PiSDFToSingleRate extends PiMMSwitch<Boolean> {
       final DataPort dataPort = foundActor.getAllDataPorts().get(0);
       final Fifo fifo = dataPort.getFifo();
       // Retrieve the opposite port of the FIFO
-      final DataPort oppositePort = dataPort instanceof DataOutputPort ? fifo.getTargetPort() : fifo.getSourcePort();
+      final DataPort oppositePort = dataPort.getOppositePort();
       final AbstractActor actorToAdd = oppositePort.getContainingActor();
       // Update the DataPort name to match the one of the corresponding port
       final String portName = oppositePort.getName();
