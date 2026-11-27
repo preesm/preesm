@@ -213,13 +213,6 @@ public class CodegenModelGenerator extends AbstractCodegenModelGenerator {
   private final Map<String, List<Communication>> communications;
 
   /**
-   * This {@link Map} associates a dag hierarchical vertex to the internal allocated working memory.
-   */
-  private final Map<DAGVertex, Buffer> linkHSDFVertexBuffer;
-
-  private final Map<AbstractActor, Schedule> scheduleMapping;
-
-  /**
    * This {@link List} stores the PEs that has been already configured for Papify usage.
    */
   protected final List<String> papifiedPEs;
@@ -262,11 +255,9 @@ public class CodegenModelGenerator extends AbstractCodegenModelGenerator {
     this.dagVertexCalls = HashBiMap.create(algo.vertexSet().size());
     this.communications = new LinkedHashMap<>();
     this.popFifoCalls = new LinkedHashMap<>();
-    this.linkHSDFVertexBuffer = new LinkedHashMap<>();
     this.papifiedPEs = new ArrayList<>();
     this.configsAdded = new ArrayList<>();
     this.papifyActive = false;
-    this.scheduleMapping = scheduleMapping;
   }
 
   /**
@@ -585,65 +576,32 @@ public class CodegenModelGenerator extends AbstractCodegenModelGenerator {
     // Check whether the ActorCall is a call to a hierarchical actor or not.
     final Object refinement = dagVertex.getRefinement();
 
-    // If the actor has an IDL refinement
+    // If the actor has a refinement
     final ActorPrototypes prototypes = switch (refinement) {
-      // Retrieve the prototypes associated to the actor
-      case final CodeRefinement cRef when cRef.getLanguage() == Language.IDL -> getActorPrototypes(dagVertex);
       // Or if we already extracted prototypes from a .h refinement
       case final ActorPrototypes actorProto -> actorProto;
-      default ->
-        throw new PreesmRuntimeException("Actor (" + dagVertex + ") has no valid refinement (.idl, .h or .graphml)."
-            + " Associate a refinement to this actor before generating code.");
+      default -> throw new PreesmRuntimeException("Actor (" + dagVertex + ") has no valid refinement."
+          + " Associate a refinement to this actor before generating code.");
     };
 
-      // prepare option for SrDAGOutsideFetcher
-      final Map<String, Object> outsideFetcherOption = new LinkedHashMap<>();
-      outsideFetcherOption.put("dagVertex", dagVertex);
-      outsideFetcherOption.put("dag", this.algo);
-      outsideFetcherOption.put("coreBlock", operatorBlock);
-      outsideFetcherOption.put("srSDFEdgeBuffers", this.srSDFEdgeBuffers);
-
-      // Retrieve original cluster actor
-      final AbstractActor actor = dagVertex.getPropertyBean().getValue(ClusterHelper.PISDF_REFERENCE_ACTOR);
-      final AbstractActor originalActor = PreesmCopyTracker.getOriginalSource(actor);
-      if (!this.scheduleMapping.containsKey(originalActor)) {
-        throw new PreesmRuntimeException("Codegen for " + dagVertex.getName() + " failed.");
-      }
-      new CodegenClusterModelGeneratorSwitch(this.algo.getReferencePiMMGraph(), operatorBlock, scenario,
-          new SrDAGOutsideFetcher(), outsideFetcherOption).generate(this.scheduleMapping.get(originalActor));
-
-    } else {
-      // If the actor has a refinement
-      final ActorPrototypes prototypes = switch (refinement) {
-        // Or if we already extracted prototypes from a .h refinement
-        case final ActorPrototypes actorProto -> actorProto;
-        default -> throw new PreesmRuntimeException("Actor (" + dagVertex + ") has no valid refinement."
-            + " Associate a refinement to this actor before generating code.");
-      };
-
-      // Generate the loop functionCall
-      final Prototype loopPrototype = prototypes.getLoopPrototype();
-      if (loopPrototype == null) {
-        throw new PreesmRuntimeException("The actor " + dagVertex + " has no loop interface in its refinement.");
-      }
-      if (!loopPrototype.getIsStandardC()) {
-        throw new PreesmRuntimeException("The actor " + dagVertex + " has a non standard C refinement.");
-      }
-      // adding the call to the FPGA load functions only once. The printFpgaLoad will
-      // return a no-null string only with the right printer and nothing for the others
-      // Visit all codeElements already present in the InitBlock
-      final EList<CodeElt> codeElts = operatorBlock.getInitBlock().getCodeElts();
-      if (codeElts.isEmpty()) {
-        final FpgaLoadAction fpgaLoadActionFunctionCalls = generateFpgaLoadFunctionCalls(dagVertex, loopPrototype,
-            false);
-        // Add the function call to load the hardware accelerators into the FPGA (when needed)
-        operatorBlock.getInitBlock().getCodeElts().add(fpgaLoadActionFunctionCalls);
-        // Add also the GlobalBufferDeclaration just after the fpga load, before the loop
-        final GlobalBufferDeclaration globalBufferDeclarationCall = generateGlobalBufferDeclaration(dagVertex,
-            loopPrototype, false);
-        operatorBlock.getInitBlock().getCodeElts().add(globalBufferDeclarationCall);
-      }
-      final RegisterSetUpAction registerSetUpActionFunctionCall = generateRegisterSetUpFunctionCall(dagVertex,
+    // Generate the loop functionCall
+    final Prototype loopPrototype = prototypes.getLoopPrototype();
+    if (loopPrototype == null) {
+      throw new PreesmRuntimeException("The actor " + dagVertex + " has no loop interface in its refinement.");
+    }
+    if (!loopPrototype.getIsStandardC()) {
+      throw new PreesmRuntimeException("The actor " + dagVertex + " has a non standard C refinement.");
+    }
+    // adding the call to the FPGA load functions only once. The printFpgaLoad will
+    // return a no-null string only with the right printer and nothing for the others
+    // Visit all codeElements already present in the InitBlock
+    final EList<CodeElt> codeElts = operatorBlock.getInitBlock().getCodeElts();
+    if (codeElts.isEmpty()) {
+      final FpgaLoadAction fpgaLoadActionFunctionCalls = generateFpgaLoadFunctionCalls(dagVertex, loopPrototype, false);
+      // Add the function call to load the hardware accelerators into the FPGA (when needed)
+      operatorBlock.getInitBlock().getCodeElts().add(fpgaLoadActionFunctionCalls);
+      // Add also the GlobalBufferDeclaration just after the fpga load, before the loop
+      final GlobalBufferDeclaration globalBufferDeclarationCall = generateGlobalBufferDeclaration(dagVertex,
           loopPrototype, false);
       operatorBlock.getInitBlock().getCodeElts().add(globalBufferDeclarationCall);
     }

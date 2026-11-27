@@ -1,12 +1,9 @@
 package org.ietr.preesm.clustering.test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.preesm.algorithm.clustering.ClusteringHelper;
 import org.preesm.model.pisdf.Actor;
 import org.preesm.model.pisdf.BroadcastActor;
@@ -31,14 +28,14 @@ public class AddSpecialActorsTest {
   Actor b  = null;
   Actor c  = null;
 
-  @Before
-  public void setUp() {
+  @BeforeEach
+  void setUp() {
     // Create a test environment
     createTestEnvironment();
   }
 
-  @After
-  public void tearDown() {
+  @AfterEach
+  void tearDown() {
 
     topGraph = null;
     cluster = null;
@@ -50,32 +47,32 @@ public class AddSpecialActorsTest {
   }
 
   @Test
-  public void testAddingActors() {
+  void testAddingActors() {
     ClusteringHelper.addSpecialActors(cluster);
 
-    assertTrue(clusterIn.getDataPort().getFifo().getTarget() instanceof BroadcastActor);
-    assertTrue(clusterOut.getDataPort().getFifo().getSource() instanceof RoundBufferActor);
+    Assertions.assertTrue(clusterIn.getDataPort().getFifo().getTarget() instanceof BroadcastActor);
+    Assertions.assertTrue(clusterOut.getDataPort().getFifo().getSource() instanceof RoundBufferActor);
 
-    assertEquals(4L, clusterIn.getDataPort().getFifo().getTargetPort().getExpression().evaluateAsLong());
-    assertEquals(4L, clusterOut.getDataPort().getFifo().getSourcePort().getExpression().evaluateAsLong());
+    Assertions.assertEquals(4L, clusterIn.getDataPort().getFifo().getTargetPort().getExpression().evaluateAsLong());
+    Assertions.assertEquals(4L, clusterOut.getDataPort().getFifo().getSourcePort().getExpression().evaluateAsLong());
 
     final BroadcastActor brd = (BroadcastActor) clusterIn.getDataPort().getFifo().getTarget();
     final RoundBufferActor rdb = (RoundBufferActor) clusterOut.getDataPort().getFifo().getSource();
 
-    assertEquals(8L, brd.getDataOutputPorts().getFirst().getExpression().evaluateAsLong());
-    assertEquals(8L, rdb.getDataInputPorts().getFirst().getExpression().evaluateAsLong());
+    Assertions.assertEquals(8L, brd.getDataOutputPorts().getFirst().getExpression().evaluateAsLong());
+    Assertions.assertEquals(8L, rdb.getDataInputPorts().getFirst().getExpression().evaluateAsLong());
   }
 
   @Test
-  public void testNotAddingActors() {
+  void testNotAddingActors() {
 
     b.getDataInputPorts().getFirst().setExpression(4);
     b.getDataOutputPorts().getFirst().setExpression(4);
 
     ClusteringHelper.addSpecialActors(cluster);
 
-    assertFalse(clusterIn.getDataPort().getFifo().getTarget() instanceof BroadcastActor);
-    assertFalse(clusterOut.getDataPort().getFifo().getSource() instanceof RoundBufferActor);
+    Assertions.assertFalse(clusterIn.getDataPort().getFifo().getTarget() instanceof BroadcastActor);
+    Assertions.assertFalse(clusterOut.getDataPort().getFifo().getSource() instanceof RoundBufferActor);
 
   }
 

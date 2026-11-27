@@ -37,16 +37,14 @@
  */
 package org.ietr.preesm.clustering.test;
 
-import static org.junit.Assert.assertEquals;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import org.junit.After;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.preesm.algorithm.clustering.balancing.BasicBalancing;
 import org.preesm.commons.exceptions.PreesmRuntimeException;
 import org.preesm.model.pisdf.AbstractActor;
@@ -80,8 +78,8 @@ public class BasicBalancingTest {
   /**
    * Set-up the test environnement
    */
-  @Before
-  public void setUp() {
+  @BeforeEach
+  void setUp() {
     // Create a test environment
     createTestEnvironment();
     balancer.initHeuristicParameters(topGraph, null, null, null);
@@ -90,8 +88,8 @@ public class BasicBalancingTest {
   /**
    * Teardown the test environnement
    */
-  @After
-  public void tearDown() {
+  @AfterEach
+  void tearDown() {
     this.topGraph = null;
     this.subGraph = null;
     this.actorA = null;
@@ -101,46 +99,46 @@ public class BasicBalancingTest {
   }
 
   @Test
-  public void testFactor2() {
+  void testFactor2() {
     balancer.balanceCluster(topGraph, subGraph, 2);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
-    assertEquals(Long.valueOf(2), brv.get(this.subGraph));
-    assertEquals(Long.valueOf(128), brv.get(this.actorB));
-    assertEquals(Long.valueOf(128), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(2), brv.get(this.subGraph));
+    Assertions.assertEquals(Long.valueOf(128), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(128), brv.get(this.actorC));
   }
 
   @Test
-  public void testFactor4() {
+  void testFactor4() {
     balancer.balanceCluster(topGraph, subGraph, 4);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
-    assertEquals(Long.valueOf(4), brv.get(this.subGraph));
-    assertEquals(Long.valueOf(64), brv.get(this.actorB));
-    assertEquals(Long.valueOf(64), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(4), brv.get(this.subGraph));
+    Assertions.assertEquals(Long.valueOf(64), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(64), brv.get(this.actorC));
   }
 
   @Test
-  public void testFactor8() {
+  void testFactor8() {
     balancer.balanceCluster(topGraph, subGraph, 8);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
-    assertEquals(Long.valueOf(8), brv.get(this.subGraph));
-    assertEquals(Long.valueOf(32), brv.get(this.actorB));
-    assertEquals(Long.valueOf(32), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(8), brv.get(this.subGraph));
+    Assertions.assertEquals(Long.valueOf(32), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(32), brv.get(this.actorC));
   }
 
   @Test
-  public void testFactor16() {
+  void testFactor16() {
     balancer.balanceCluster(topGraph, subGraph, 16);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
-    assertEquals(Long.valueOf(16), brv.get(this.subGraph));
-    assertEquals(Long.valueOf(16), brv.get(this.actorB));
-    assertEquals(Long.valueOf(16), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(16), brv.get(this.subGraph));
+    Assertions.assertEquals(Long.valueOf(16), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(16), brv.get(this.actorC));
   }
 
   @Test
-  public void testExceptionGraph() {
-    Assert.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(null, subGraph, 15));
-    Assert.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(topGraph, null, 15));
-    Assert.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(topGraph, subGraph, 15));
+  void testExceptionGraph() {
+    Assertions.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(null, subGraph, 15));
+    Assertions.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(topGraph, null, 15));
+    Assertions.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(topGraph, subGraph, 15));
 
   }
 

@@ -50,12 +50,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 /**
- * Testing SCAPE graph transformation
- *
  * @author orenaud
  */
 
-@RunWith(Parameterized.class)
 public class ClusteringIntegrationTest {
 
   final String workflow;
@@ -68,8 +65,7 @@ public class ClusteringIntegrationTest {
     this.projectName = projectName;
   }
 
-  @Parameters(name = "{2} - {0} - {1}")
-  public static Collection<Object[]> data() {
+  static Stream<Arguments> data() {
 
     final String ABC_3C = "ABC_3CoresX86.scenario";
     final String ABC_5C = "ABC_5CoresX86.scenario";
@@ -82,18 +78,10 @@ public class ClusteringIntegrationTest {
     final String sobel_3C = "sobel_morpho_3CoresX86.scenario";
     final String sobel_5C = "sobel_morpho_5CoresX86.scenario";
 
-
-    final List<Object[]> params = new ArrayList<>();
-
     final String testProjectName = "org.ietr.preesm.clustering";
-    final String[] testScenarios = new String[] { ABC_3C, ABC_5C, ABC2_3C, ABC2_5C, ABC3_3C, ABC3_5C, top_3C, top_5C,
-      sobel_3C, sobel_5C };
-    final String[] testWorkflows = new String[] { "urcComplete.workflow", "srvComplete.workflow" };
-    for (final String testWorkflow : testWorkflows) {
-      for (final String element : testScenarios) {
-        params.add(new Object[] { testWorkflow, element, testProjectName });
-      }
-    }
+    final String[] testScenarios = { ABC_3C, ABC_5C, ABC2_3C, ABC2_5C, ABC3_3C, ABC3_5C, top_3C, top_5C, sobel_3C,
+      sobel_5C };
+    final String[] testWorkflows = { "urcComplete.workflow", "srvComplete.workflow" };
 
     return IntStream.range(0, testScenarios.length)
         .mapToObj(i -> Arguments.of(testWorkflows[i], testScenarios[i], testProjectName));

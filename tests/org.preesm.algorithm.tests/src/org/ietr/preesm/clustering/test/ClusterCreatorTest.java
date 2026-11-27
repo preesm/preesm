@@ -212,7 +212,7 @@ public class ClusterCreatorTest {
     Assertions.assertEquals(1, subGraph.getConfigInputPorts().size());
     final ConfigInputPort cipSubGraph = subGraph.getConfigInputPorts().get(0);
     // Check port name
-    Assert.assertTrue(cipSubGraph.getName().contains("useless"));
+    Assertions.assertTrue(cipSubGraph.getName().contains("useless"));
     // Check if setter is param object
     Assertions.assertEquals(param, cipSubGraph.getIncomingDependency().getSetter());
   }
@@ -261,7 +261,7 @@ public class ClusterCreatorTest {
     Assertions.assertEquals(1, subGraph.getConfigInputInterfaces().size());
     final ConfigInputInterface cfgSubGraph = subGraph.getConfigInputInterfaces().get(0);
     // Check interface name
-    Assert.assertTrue(cfgSubGraph.getName().contains("useless"));
+    Assertions.assertTrue(cfgSubGraph.getName().contains("useless"));
     // Check if graph port
     Assertions.assertEquals(subGraph.getConfigInputPorts().get(0), cfgSubGraph.getGraphPort());
     // Check if actor B input dependency is linked to the config input interface

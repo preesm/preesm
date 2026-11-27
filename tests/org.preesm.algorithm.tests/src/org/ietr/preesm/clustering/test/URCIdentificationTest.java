@@ -37,16 +37,13 @@
  */
 package org.ietr.preesm.clustering.test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
 import org.preesm.algorithm.clustering.heuristics.HeuristicGetter;
 import org.preesm.algorithm.clustering.identification.ClusterIdentifier;
 import org.preesm.algorithm.clustering.identification.URCHeuristic;
@@ -120,26 +117,26 @@ public class URCIdentificationTest {
   }
 
   @Test
-  public void testExpectToFoundTwoURCs() {
-    assertEquals(2, this.identificationResults.size());
+  void testExpectToFoundTwoURCs() {
+    Assertions.assertEquals(2, this.identificationResults.size());
   }
 
   @Test
   void testExpectToFoundChainBCD() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorB, this.actorC, this.actorD);
-    assertTrue(existingChain.contains(expectedChain));
+    Assertions.assertTrue(existingChain.contains(expectedChain));
   }
 
   @Test
   void testExpectToFoundChainEFG() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorE, this.actorF, this.actorG);
-    assertTrue(existingChain.contains(expectedChain));
+    Assertions.assertTrue(existingChain.contains(expectedChain));
   }
 
   @Test
   void testDoesntExpectToFoundChainDE() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorD, this.actorE);
-    assertFalse(existingChain.contains(expectedChain));
+    Assertions.assertFalse(existingChain.contains(expectedChain));
   }
 
   private void createChainedActorsPiGraph() {

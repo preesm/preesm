@@ -219,7 +219,7 @@ public class HybridAllocationTask extends AbstractTaskImplementation {
     if (!graph.isCluster()) {
       allocator = new LegacyMemoryAllocation(parameters);
     } else {
-      allocator = switch (botAllocatorValue) {
+      allocator = switch (botAllocatorValue.toLowerCase()) {
         case VALUE_BOT_ALLOCATOR_SIMPLE:
           schedule = schedule.getInternalSchedules().get(graph);
           yield new SimplePiMMMemoryAllocation();

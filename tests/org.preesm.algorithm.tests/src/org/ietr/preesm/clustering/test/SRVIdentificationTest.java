@@ -37,16 +37,13 @@
  */
 package org.ietr.preesm.clustering.test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.preesm.algorithm.clustering.heuristics.HeuristicGetter;
 import org.preesm.algorithm.clustering.identification.ClusterIdentifier;
 import org.preesm.algorithm.clustering.identification.SRVHeuristic;
@@ -81,8 +78,8 @@ public class SRVIdentificationTest {
   /**
    * Set-up the test environnement
    */
-  @Before
-  public void setUp() {
+  @BeforeEach
+  void setUp() {
     // Create a chained actors PiGraph
     createChainedActorsPiGraph();
 
@@ -104,8 +101,8 @@ public class SRVIdentificationTest {
   /**
    * Teardown the test environnement
    */
-  @After
-  public void tearDown() {
+  @AfterEach
+  void tearDown() {
     this.topGraph = null;
     this.actorA = null;
     this.actorB = null;
@@ -119,44 +116,44 @@ public class SRVIdentificationTest {
   }
 
   @Test
-  public void testExpectToFoundSRVs() {
-    assertEquals(4, this.identificationResults.size());
+  void testExpectToFoundSRVs() {
+    Assertions.assertEquals(4, this.identificationResults.size());
   }
 
   @Test
-  public void testExpectToFoundB() {
+  void testExpectToFoundB() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorB);
-    assertTrue(actorsInClusters.contains(expectedChain));
+    Assertions.assertTrue(actorsInClusters.contains(expectedChain));
   }
 
   @Test
-  public void testExpectToFoundC() {
+  void testExpectToFoundC() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorC);
-    assertTrue(actorsInClusters.contains(expectedChain));
+    Assertions.assertTrue(actorsInClusters.contains(expectedChain));
   }
 
   @Test
-  public void testExpectToFoundF() {
+  void testExpectToFoundF() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorF);
-    assertTrue(actorsInClusters.contains(expectedChain));
+    Assertions.assertTrue(actorsInClusters.contains(expectedChain));
   }
 
   @Test
-  public void testExpectToFoundG() {
+  void testExpectToFoundG() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorG);
-    assertTrue(actorsInClusters.contains(expectedChain));
+    Assertions.assertTrue(actorsInClusters.contains(expectedChain));
   }
 
   @Test
-  public void testDoesntExpectToFoundD() {
+  void testDoesntExpectToFoundD() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorD);
-    assertFalse(actorsInClusters.contains(expectedChain));
+    Assertions.assertFalse(actorsInClusters.contains(expectedChain));
   }
 
   @Test
-  public void testDoesntExpectToFoundE() {
+  void testDoesntExpectToFoundE() {
     final List<AbstractActor> expectedChain = Arrays.asList(this.actorE);
-    assertFalse(actorsInClusters.contains(expectedChain));
+    Assertions.assertFalse(actorsInClusters.contains(expectedChain));
   }
 
   private void createChainedActorsPiGraph() {

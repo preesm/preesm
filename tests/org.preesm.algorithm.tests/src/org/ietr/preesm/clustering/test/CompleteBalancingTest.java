@@ -37,9 +37,6 @@
  */
 package org.ietr.preesm.clustering.test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -48,7 +45,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.preesm.algorithm.clustering.ClusterCreator;
 import org.preesm.algorithm.clustering.balancing.CompleteBalancing;
 import org.preesm.commons.exceptions.PreesmRuntimeException;
 import org.preesm.model.pisdf.AbstractActor;
@@ -104,35 +100,35 @@ public class CompleteBalancingTest {
     this.actorC = null;
     this.actorD = null;
   }
-  
+
   public void testFactor2() {
     balancer.balanceCluster(topGraph, subGraph, 2);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
-    assertEquals(Long.valueOf(2), brv.get(this.subGraph));
-    assertEquals(Long.valueOf(128), brv.get(this.actorB));
-    assertEquals(Long.valueOf(128), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(2), brv.get(this.subGraph));
+    Assertions.assertEquals(Long.valueOf(128), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(128), brv.get(this.actorC));
   }
 
   @Test
-  public void testFactor4() {
+  void testFactor4() {
     balancer.balanceCluster(topGraph, subGraph, 4);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
-    assertEquals(Long.valueOf(4), brv.get(this.subGraph));
-    assertEquals(Long.valueOf(64), brv.get(this.actorB));
-    assertEquals(Long.valueOf(64), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(4), brv.get(this.subGraph));
+    Assertions.assertEquals(Long.valueOf(64), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(64), brv.get(this.actorC));
   }
 
   @Test
-  public void testFactor8() {
+  void testFactor8() {
     balancer.balanceCluster(topGraph, subGraph, 8);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
-    assertEquals(Long.valueOf(8), brv.get(this.subGraph));
-    assertEquals(Long.valueOf(32), brv.get(this.actorB));
-    assertEquals(Long.valueOf(32), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(8), brv.get(this.subGraph));
+    Assertions.assertEquals(Long.valueOf(32), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(32), brv.get(this.actorC));
   }
 
   @Test
-  public void testFactor16() {
+  void testFactor16() {
     balancer.balanceCluster(topGraph, subGraph, 16);
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
     Assertions.assertEquals(Long.valueOf(16), brv.get(this.subGraph));
@@ -143,45 +139,47 @@ public class CompleteBalancingTest {
   public void testFactor15() {
     final List<PiGraph> clusters = balancer.balanceCluster(topGraph, subGraph, 15);
 
-    assertEquals(2, clusters.size());
+    Assertions.assertEquals(2, clusters.size());
 
     final Map<AbstractVertex, Long> brv = PiBRV.compute(topGraph, BRVMethod.LCM);
 
-    assertEquals(Long.valueOf(14), brv.get(clusters.get(0)));
-    assertEquals(Long.valueOf(1), brv.get(clusters.get(1)));
+    Assertions.assertEquals(Long.valueOf(14), brv.get(clusters.get(0)));
+    Assertions.assertEquals(Long.valueOf(1), brv.get(clusters.get(1)));
 
-    assertEquals(Long.valueOf(17), brv.get(this.actorB));
-    assertEquals(Long.valueOf(17), brv.get(this.actorC));
+    Assertions.assertEquals(Long.valueOf(17), brv.get(this.actorB));
+    Assertions.assertEquals(Long.valueOf(17), brv.get(this.actorC));
 
   }
 
   @Test
-  public void testBrd() {
+  void testBrd() {
     final List<PiGraph> clusters = balancer.balanceCluster(topGraph, subGraph, 4);
-    assertEquals(1, clusters.size());
+    Assertions.assertEquals(1, clusters.size());
 
     final PiGraph cluster = clusters.getFirst();
 
-    assertEquals(1, brdActor.getDataInputPorts().getFirst().getExpression().evaluateAsLong());
-    assertEquals(4, brdActor.getDataOutputPorts().getFirst().getExpression().evaluateAsLong());
-    assertEquals(1, brdActor.getDataOutputPorts().getFirst().getOppositePort().getExpression().evaluateAsLong());
+    Assertions.assertEquals(1, brdActor.getDataInputPorts().getFirst().getExpression().evaluateAsLong());
+    Assertions.assertEquals(4, brdActor.getDataOutputPorts().getFirst().getExpression().evaluateAsLong());
+    Assertions.assertEquals(1,
+        brdActor.getDataOutputPorts().getFirst().getOppositePort().getExpression().evaluateAsLong());
 
     final boolean isBrdPresentInCluster = cluster.getActors().stream().anyMatch(BroadcastActor.class::isInstance);
-    assertTrue(isBrdPresentInCluster);
+    Assertions.assertTrue(isBrdPresentInCluster);
 
     final BroadcastActor brdInCluster = (BroadcastActor) cluster.getActors().stream()
         .filter(BroadcastActor.class::isInstance).toList().getFirst();
 
-    assertEquals(1, brdInCluster.getDataInputPorts().getFirst().getExpression().evaluateAsLong());
-    assertEquals(256 / 4, brdInCluster.getDataOutputPorts().getFirst().getExpression().evaluateAsLong());
-    assertEquals(1, brdInCluster.getDataOutputPorts().getFirst().getOppositePort().getExpression().evaluateAsLong());
+    Assertions.assertEquals(1, brdInCluster.getDataInputPorts().getFirst().getExpression().evaluateAsLong());
+    Assertions.assertEquals(256 / 4, brdInCluster.getDataOutputPorts().getFirst().getExpression().evaluateAsLong());
+    Assertions.assertEquals(1,
+        brdInCluster.getDataOutputPorts().getFirst().getOppositePort().getExpression().evaluateAsLong());
 
   }
 
   @Test
-  public void testExceptionGraph() {
-    Assert.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(null, subGraph, 15));
-    Assert.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(topGraph, null, 15));
+  void testExceptionGraph() {
+    Assertions.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(null, subGraph, 15));
+    Assertions.assertThrows(PreesmRuntimeException.class, () -> balancer.balanceCluster(topGraph, null, 15));
   }
 
   private void createTestEnvironment() {

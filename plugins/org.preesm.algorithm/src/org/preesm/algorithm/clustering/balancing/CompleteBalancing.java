@@ -147,10 +147,10 @@ public class CompleteBalancing extends BalancingHeuristic {
           long brdOutPortExpr;
 
           if (brdInPortExpr * brdActorRep >= outerRep1 * innerRep1 * tokensOneExec) {
-            brdOutPortExpr = outerRep1 * innerRep1 * tokensOneExec;
+            brdOutPortExpr = outerRep1 * innerRep1 * tokensOneExec / brdActorRep;
             interfaceExpr = innerRep1 * tokensOneExec;
           } else {
-            brdOutPortExpr = outerRep1 * tokensOneExec;
+            brdOutPortExpr = outerRep1 * tokensOneExec / brdActorRep;
             interfaceExpr = tokensOneExec;
           }
 
@@ -276,13 +276,12 @@ public class CompleteBalancing extends BalancingHeuristic {
           final long interfaceExpr;
 
           if (brdInPortExpr * brdActorRep >= outerRep2 * innerRep2 * tokensOneExec) {
-            brdOutPortExpr = outerRep2 * innerRep2 * tokensOneExec;
+            brdOutPortExpr = outerRep2 * innerRep2 * tokensOneExec / brdActorRep;
             interfaceExpr = innerRep2 * tokensOneExec;
 
           } else {
+            brdOutPortExpr = outerRep2 * tokensOneExec / brdActorRep;
             interfaceExpr = tokensOneExec;
-            brdOutPortExpr = outerRep2 * tokensOneExec;
-
           }
           brdOutPort2.setExpression(brdOutPortExpr);
 
