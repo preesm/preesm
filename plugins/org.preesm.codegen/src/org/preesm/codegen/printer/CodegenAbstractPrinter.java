@@ -44,6 +44,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.xtend2.lib.StringConcatenation;
@@ -51,6 +52,7 @@ import org.preesm.codegen.model.Block;
 import org.preesm.codegen.model.Buffer;
 import org.preesm.codegen.model.BufferIterator;
 import org.preesm.codegen.model.CallBlock;
+import org.preesm.codegen.model.CallFunctionBlock;
 import org.preesm.codegen.model.ClusterBlock;
 import org.preesm.codegen.model.CodeElt;
 import org.preesm.codegen.model.CodegenPackage;
@@ -64,15 +66,18 @@ import org.preesm.codegen.model.FifoCall;
 import org.preesm.codegen.model.FiniteLoopBlock;
 import org.preesm.codegen.model.FpgaLoadAction;
 import org.preesm.codegen.model.FreeDataTransferBuffer;
+import org.preesm.codegen.model.FunctionBlock;
 import org.preesm.codegen.model.FunctionCall;
 import org.preesm.codegen.model.GlobalBufferDeclaration;
 import org.preesm.codegen.model.IntVar;
 import org.preesm.codegen.model.IteratedBuffer;
 import org.preesm.codegen.model.LoopBlock;
+import org.preesm.codegen.model.LoopFunctionBlock;
 import org.preesm.codegen.model.NullBuffer;
 import org.preesm.codegen.model.OutputDataTransfer;
 import org.preesm.codegen.model.PapifyAction;
 import org.preesm.codegen.model.PapifyFunctionCall;
+import org.preesm.codegen.model.RefinementBlock;
 import org.preesm.codegen.model.RegisterSetUpAction;
 import org.preesm.codegen.model.SectionBlock;
 import org.preesm.codegen.model.SharedMemoryCommunication;
@@ -294,8 +299,10 @@ public abstract class CodegenAbstractPrinter extends CodegenSwitch<CharSequence>
   public void preProcessing(final List<Block> printerBlocks, final Collection<Block> allBlocks) {
     // by default, check that all Operators have a unique hardware ID
     // this can be overriden.
+    // If blocks are instance of FunctionCoreBlock, there is no need to check if hardware ID is unique,
+    // because result will be a file containing a function, that could be called on any core by real coreBlocks.
     final List<CoreBlock> operatorBlocks = allBlocks.stream().filter(CoreBlock.class::isInstance)
-        .map(CoreBlock.class::cast).toList();
+        .filter(Predicate.not(RefinementBlock.class::isInstance)).map(CoreBlock.class::cast).toList();
     final long operatorBlockCount = operatorBlocks.size();
     for (int i = 0; i < operatorBlockCount; i++) {
       final CoreBlock coreBlocki = operatorBlocks.get(i);
@@ -404,7 +411,12 @@ public abstract class CodegenAbstractPrinter extends CodegenSwitch<CharSequence>
     setPrintedCoreBlock(coreBlock);
 
     StringConcatenation result = new StringConcatenation();
-    final CharSequence coreBlockHeader = printCoreBlockHeader(coreBlock);
+    CharSequence coreBlockHeader = null;
+    if (coreBlock instanceof final RefinementBlock funcCoreBlock) {
+      coreBlockHeader = printRefinementBlockHeader(funcCoreBlock);
+    } else {
+      coreBlockHeader = printCoreBlockHeader(coreBlock);
+    }
     result.append(coreBlockHeader);
     final String indentationCoreBlock = (!coreBlockHeader.isEmpty())
         ? CodegenAbstractPrinter.getLastLineIndentation(result)
@@ -418,21 +430,33 @@ public abstract class CodegenAbstractPrinter extends CodegenSwitch<CharSequence>
     }
     final EList<Variable> definitions = coreBlock.getDefinitions();
     // Visit Declarations
-    result = printDeclarations(coreBlock, result, indentationCoreBlock, definitions);
 
+    if (!(coreBlock instanceof RefinementBlock)) {
+      result = printDeclarations(coreBlock, result, indentationCoreBlock, definitions);
+    }
     // Visit Definitions
     result = printDefinitions(result, indentationCoreBlock, definitions);
 
-    // Visit init block
-    result = printInitBlock(coreBlock, result, indentationCoreBlock);
-
-    // Visit loop block
-    result = printLoopBlock(coreBlock, result, indentationCoreBlock);
+    // Visit init block & loop block
+    if (coreBlock instanceof final RefinementBlock funcCoreBlock) {
+      result = printInitFunctionBlock(funcCoreBlock, result, indentationCoreBlock);
+      result = printLoopFunctionBlock(funcCoreBlock, result, indentationCoreBlock);
+    } else {
+      result = printInitBlock(coreBlock, result, indentationCoreBlock);
+      result = printLoopBlock(coreBlock, result, indentationCoreBlock);
+    }
 
     if (coreBlockHasNewLine) {
       result.newLineIfNotEmpty();
     }
-    result.append(printCoreBlockFooter(coreBlock));
+
+    CharSequence coreBlockFooter = null;
+    if (coreBlock instanceof final RefinementBlock funcCoreBlock) {
+      coreBlockFooter = printRefinementBlockFooter(funcCoreBlock);
+    } else {
+      coreBlockFooter = printCoreBlockFooter(coreBlock);
+    }
+    result.append(coreBlockFooter);
 
     setPrintedCoreBlock(null);
 
@@ -659,6 +683,71 @@ public abstract class CodegenAbstractPrinter extends CodegenSwitch<CharSequence>
     result.append(printLoopBlockFooter2);
 
     return result;
+  }
+
+  private StringConcatenation printInitFunctionBlock(final RefinementBlock clusterFileBlock, StringConcatenation result,
+      final String indentationCoreBlock) {
+    String indentation;
+    boolean hasNewLine;
+    setState(PrinterState.PRINTING_INIT_BLOCK);
+    final CharSequence coreInitHeader = printInitFunctionBlockHeader(clusterFileBlock.getInitBlock());
+    result.append(coreInitHeader, indentationCoreBlock);
+    if (!coreInitHeader.isEmpty()) {
+      indentation = CodegenAbstractPrinter.getLastLineIndentation(result);
+      result = CodegenAbstractPrinter.trimLastEOL(result);
+      hasNewLine = CodegenAbstractPrinter.endWithEOL(result);
+    } else {
+      indentation = indentationCoreBlock;
+      hasNewLine = false;
+    }
+    result.append(doSwitch(clusterFileBlock.getInitBlock()), indentation);
+    if (hasNewLine) {
+      result.newLineIfNotEmpty();
+      result.append(indentationCoreBlock);
+    }
+    result.append(printInitFunctionBlockFooter(clusterFileBlock.getInitBlock()), indentationCoreBlock);
+    setState(PrinterState.IDLE);
+    return result;
+  }
+
+  public abstract CharSequence printInitFunctionBlockHeader(CallFunctionBlock callBlock);
+
+  public abstract CharSequence printInitFunctionBlockFooter(CallFunctionBlock callBlock);
+
+  private StringConcatenation printLoopFunctionBlock(final RefinementBlock clusterFileBlock, StringConcatenation result,
+      final String indentationCoreBlock) {
+    String indentation;
+    boolean hasNewLine;
+    setState(PrinterState.PRINTING_LOOP_BLOCK);
+    final CharSequence coreLoopHeader = printLoopFunctionBlockHeader(clusterFileBlock.getLoopBlock());
+    result.append(coreLoopHeader, indentationCoreBlock);
+    if (!coreLoopHeader.isEmpty()) {
+      indentation = CodegenAbstractPrinter.getLastLineIndentation(result);
+      result = CodegenAbstractPrinter.trimLastEOL(result);
+      hasNewLine = CodegenAbstractPrinter.endWithEOL(result);
+    } else {
+      indentation = indentationCoreBlock;
+      hasNewLine = false;
+    }
+    result.append(doSwitch(clusterFileBlock.getLoopBlock()), indentation);
+    if (hasNewLine) {
+      result.newLineIfNotEmpty();
+      result.append(indentationCoreBlock);
+    }
+    result.append(printLoopFunctionBlockFooter(clusterFileBlock.getLoopBlock()), indentationCoreBlock);
+    setState(PrinterState.IDLE);
+    return result;
+
+  }
+
+  public abstract CharSequence printLoopFunctionBlockHeader(LoopFunctionBlock loopBlock);
+
+  public abstract CharSequence printLoopFunctionBlockFooter(LoopFunctionBlock loopBlock);
+
+  @Override
+  public CharSequence caseFunctionBlock(final FunctionBlock callFuncBlock) {
+
+    return null;
   }
 
   @Override
@@ -1443,4 +1532,9 @@ public abstract class CodegenAbstractPrinter extends CodegenSwitch<CharSequence>
    * @return the printed {@link CharSequence}.
    */
   public abstract CharSequence printGlobalBufferDeclaration(final GlobalBufferDeclaration action);
+
+  public abstract CharSequence printRefinementBlockHeader(final RefinementBlock funcCoreBlock);
+
+  public abstract CharSequence printRefinementBlockFooter(final RefinementBlock funcCoreBlock);
+
 }
