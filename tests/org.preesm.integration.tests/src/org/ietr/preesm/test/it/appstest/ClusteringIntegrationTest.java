@@ -40,7 +40,7 @@
 package org.ietr.preesm.test.it.appstest;
 
 import java.io.IOException;
-import java.util.stream.IntStream;
+import java.util.Arrays;
 import java.util.stream.Stream;
 import org.eclipse.core.runtime.CoreException;
 import org.ietr.preesm.test.it.api.WorkflowRunner;
@@ -54,16 +54,6 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 
 public class ClusteringIntegrationTest {
-
-  final String workflow;
-  final String scenario;
-  final String projectName;
-
-  public ClusteringIntegrationTest(final String workflow, final String scenario, final String projectName) {
-    this.scenario = scenario;
-    this.workflow = workflow;
-    this.projectName = projectName;
-  }
 
   static Stream<Arguments> data() {
 
@@ -83,8 +73,10 @@ public class ClusteringIntegrationTest {
       sobel_5C };
     final String[] testWorkflows = { "urcComplete.workflow", "srvComplete.workflow" };
 
-    return IntStream.range(0, testScenarios.length)
-        .mapToObj(i -> Arguments.of(testWorkflows[i], testScenarios[i], testProjectName));
+    // IntStream.range(0, testScenarios.length)
+    // .mapToObj(i -> Arguments.of(testWorkflows[i], testScenarios[i], testProjectName));
+    return Arrays.stream(testWorkflows)
+        .flatMap(wf -> Arrays.stream(testScenarios).map(sc -> Arguments.of(wf, sc, testProjectName)));
   }
 
   @ParameterizedTest(name = "{2} - {0} - {1}")

@@ -15,18 +15,6 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 public class MemoryAllocation2Test {
 
-  final String workflow;
-  final String scenario;
-  final String projectName;
-
-  /**
-   */
-  public MemoryAllocation2Test(final String workflow, final String scenario, final String projectName) {
-    this.scenario = scenario;
-    this.workflow = workflow;
-    this.projectName = projectName;
-  }
-
   static Stream<Arguments> data() {
 
     final String projectName = "org.preesm.algorithm.memory.allocation2.test";
@@ -41,7 +29,8 @@ public class MemoryAllocation2Test {
 
   @ParameterizedTest(name = "{2} - {0} - {1}")
   @MethodSource("data")
-  public void test() throws IOException, CoreException {
+  public void test(final String workflow, final String scenario, final String projectName)
+      throws IOException, CoreException {
     final String workflowFilePathStr = "/Workflows/" + workflow;
     final String scenarioFilePathStr = "/Scenarios/" + scenario;
     final boolean success = WorkflowRunner.runWorkFlow(null, projectName, workflowFilePathStr, scenarioFilePathStr);
