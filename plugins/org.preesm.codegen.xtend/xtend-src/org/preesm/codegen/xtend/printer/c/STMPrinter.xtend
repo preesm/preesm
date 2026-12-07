@@ -33,6 +33,10 @@ class STMPrinter extends CPrinter {
 		super(false)
 	}
 	
+	override generateStandardLibFiles() {
+		return new LinkedHashMap()
+	}
+	
 	override printCoreBlockHeader(CoreBlock block) '''
 			/* USER CODE BEGIN Header */
 			/**
@@ -117,4 +121,35 @@ class STMPrinter extends CPrinter {
 	/* USER CODE END 2 */
 	
 	'''
+	
+	override printCoreLoopBlockHeader(LoopBlock block2) '''
+
+	/* Infinite loop */
+	/* USER CODE BEGIN WHILE */
+	while (1)
+  	{
+		// loop body«"\n\n"»
+	'''
+	
+	override printCoreLoopBlockFooter(LoopBlock block2) '''
+			// loop footer
+			/* USER CODE END WHILE */
+						
+			/* USER CODE BEGIN 3 */
+		}
+		/* USER CODE END 3 */
+
+		return NULL;
+	}
+
+	«IF block2.codeElts.empty» 
+	// This call may inform the compiler that the main loop of the thread does not call any function.
+	void emptyLoop_«(block2.eContainer as CoreBlock).name»(){
+
+	}
+	«ENDIF»
+	
+	'''
+		
+		
 }
