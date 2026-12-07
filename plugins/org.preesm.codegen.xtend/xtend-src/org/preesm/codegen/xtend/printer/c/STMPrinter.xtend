@@ -20,6 +20,7 @@ import org.preesm.codegen.model.PortDirection
 import org.preesm.codegen.model.SharedMemoryCommunication
 import org.preesm.codegen.model.SpecialCall
 import org.preesm.codegen.model.Variable
+
 /**
  * This printer is currently used to print C code only for STM32 cards
  *
@@ -44,20 +45,22 @@ class STMPrinter extends CPrinter {
 			 /* USER CODE END Header */
 			
 			 /* Includes ------------------------------------------------------------------*/
-			#include “main.h”
+			#include "main.h"
 			
 			/* USER CODE BEGIN Includes */
-			#include “preesm_gen.h” //? Do we simply but the includes without the PREESM GEN.h ?
+			#include "preesm_gen.h" //? Do we simply but the includes without the PREESM GEN.h ?
 			
 			/* USER CODE END Includes */
-
+			
 	'''
 	
 	override printDeclarationsHeader(List<Variable> list) '''
 	/* Private variables ---------------------------------------------------------*/
 	
 	/* USER CODE BEGIN PV */
-	«super.printDeclarationsHeader(list)»
+	// Core Global Declaration
+	
+	//MD5 Update ?
 	
 	'''
 	
@@ -81,7 +84,6 @@ class STMPrinter extends CPrinter {
 	/* USER CODE END 0 */
 	
 	int «(callBlock.eContainer as CoreBlock).name.toLowerCase»(void){
-		
 	// Monitor MD5 ?
 	
 	/* USER CODE BEGIN 1 */
@@ -106,8 +108,8 @@ class STMPrinter extends CPrinter {
 	
 	  /* Initialize all configured peripherals */
 	  MX_GPIO_Init();
+	  
 	  /* USER CODE BEGIN 2 */
-	
 		«IF !callBlock.codeElts.empty»// Initialisation(s)«"\n\n"»«ENDIF»
 	'''
 	
