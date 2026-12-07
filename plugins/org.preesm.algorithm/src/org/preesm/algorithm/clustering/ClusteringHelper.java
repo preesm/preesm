@@ -558,17 +558,35 @@ public class ClusteringHelper {
     FORWARD, BACKWARD
   }
 
-  public static boolean actorIsInLoop(AbstractActor a) {
-
-    final Set<DataPort> seenPorts = new HashSet<>();
-    final boolean backward = actorIsNotInLoop(a, Dir.BACKWARD, null, seenPorts);
-    seenPorts.clear();
-    final boolean forward = actorIsNotInLoop(a, Dir.FORWARD, null, seenPorts);
-
+  /**
+   * Checks if an actor is in a loop or not
+   *
+   * @param a
+   *          the actor to check
+   * @return True if it is NOT in a loop. False if it is in a loop.
+   */
+  public static boolean actorIsNotInLoop(AbstractActor a) {
+    final boolean backward = linkedToDelay(a, Dir.BACKWARD, null, new HashSet<>());
+    final boolean forward = linkedToDelay(a, Dir.FORWARD, null, new HashSet<>());
     return backward || forward;
   }
 
-  private static boolean actorIsNotInLoop(AbstractActor a, Dir dir, AbstractActor startActor, Set<DataPort> seenPorts) {
+  /**
+   * This method recursively explores all the previous/next actors and check if their input/output {@link Fifo}(s)
+   * contain(s) a delay
+   *
+   * @param a
+   *          the current actor
+   * @param dir
+   *          the direction where to explore (if BACKWARD, explores previous actors and checks input {@link Fifo}(s). If
+   *          BACKWARD, does the opposite)
+   * @param startActor
+   *          the root actor (on which the method has been called in the first time)
+   * @param seenPorts
+   *          all the data ports already seen
+   * @return true if a delay was found, false if no delays where found until there are no more {@link Fifo}s to check.
+   */
+  private static boolean linkedToDelay(AbstractActor a, Dir dir, AbstractActor startActor, Set<DataPort> seenPorts) {
     boolean result = true;
 
     if (startActor != null && a == startActor) {
@@ -585,7 +603,7 @@ public class ClusteringHelper {
           continue;
         }
         seenPorts.add(dip);
-        result &= actorIsNotInLoop(opposite, dir, startActor, seenPorts);
+        result &= linkedToDelay(opposite, dir, startActor, seenPorts);
         if (!result) {
           break;
         }
@@ -599,7 +617,7 @@ public class ClusteringHelper {
           continue;
         }
         seenPorts.add(dop);
-        result &= actorIsNotInLoop(opposite, dir, startActor, seenPorts);
+        result &= linkedToDelay(opposite, dir, startActor, seenPorts);
         if (!result) {
           break;
         }

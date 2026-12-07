@@ -1,6 +1,7 @@
 package org.preesm.algorithm.clustering.identification;
 
 import java.util.Map;
+import org.preesm.algorithm.clustering.ClusteringHelper;
 import org.preesm.algorithm.clustering.heuristics.VerticalHeuristic;
 import org.preesm.commons.exceptions.PreesmRuntimeException;
 import org.preesm.model.pisdf.AbstractVertex;
@@ -15,7 +16,7 @@ import org.preesm.model.slam.Design;
 /**
  * @author rcazoulat
  */
-public class DownardWeightPropagation implements VerticalHeuristic {
+public class DownwardWeightPropagation implements VerticalHeuristic {
 
   @Override
   public void assessFlatteningBefore(PiGraph parentGraph, PiGraph childGraph) {
@@ -30,7 +31,9 @@ public class DownardWeightPropagation implements VerticalHeuristic {
 
     // If childGraph is fired more than 1 time in parent graph, then we propagate the weights so that it is fired only
     // one time
-    if (childRep > 1) {
+
+    final boolean childGraphIsNotInLoop = ClusteringHelper.actorIsNotInLoop(childGraph);
+    if (childRep > 1 && childGraphIsNotInLoop) {
       for (final DataInterface di : childGraph.getDataInterfaces()) {
         final DataPort dataPort = di.getDataPort();
         final DataPort graphPort = di.getGraphPort();

@@ -89,7 +89,7 @@ public class URCHeuristic implements HorizontalHeuristic {
     isMergeable &= Objects.equals(brv.get(actor), brv.get(seed));
 
     /** check if actor is in a loop */
-    isMergeable &= ClusteringHelper.actorIsInLoop(actor);
+    isMergeable &= ClusteringHelper.actorIsNotInLoop(actor);
 
     /** If actor is predecessor of seed */
     if (seed.getDirectPredecessors().contains(actor)) {
@@ -100,8 +100,8 @@ public class URCHeuristic implements HorizontalHeuristic {
       /** If actor is successor of seed */
     } else if (seed.getDirectSuccessors().contains(actor)) {
       isMergeable &= seed.getDataOutputPorts().stream().allMatch(x -> checkFifo(x.getFifo()));
-      isMergeable &= seed.getDataOutputPorts().stream().allMatch(x -> x.getFifo().getTarget().equals(actor));
       isMergeable &= actor.getDataInputPorts().stream().allMatch(x -> x.getFifo().getSource().equals(seed));
+      isMergeable &= seed.getDataOutputPorts().stream().allMatch(x -> x.getFifo().getTarget().equals(actor));
 
     } else {
       throw new PreesmRuntimeException("Actor " + actor.getName() + " is not a direct pred/succ of seed "

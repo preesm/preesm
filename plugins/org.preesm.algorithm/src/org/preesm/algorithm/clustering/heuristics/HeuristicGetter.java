@@ -2,7 +2,7 @@ package org.preesm.algorithm.clustering.heuristics;
 
 import org.preesm.algorithm.clustering.balancing.BasicBalancing;
 import org.preesm.algorithm.clustering.balancing.CompleteBalancing;
-import org.preesm.algorithm.clustering.identification.DownardWeightPropagation;
+import org.preesm.algorithm.clustering.identification.DownwardWeightPropagation;
 import org.preesm.algorithm.clustering.identification.SRVHeuristic;
 import org.preesm.algorithm.clustering.identification.SimpleFPGAIdentifier;
 import org.preesm.algorithm.clustering.identification.URCHeuristic;
@@ -45,7 +45,7 @@ public class HeuristicGetter {
       case SIMPLE_FPGA_IDENTIFIER -> new SimpleFPGAIdentifier();
       case COMPLETE_BALANCING -> new CompleteBalancing();
       case BASIC_BALANCING -> new BasicBalancing();
-      case DOWNARD_WEIGHT_PROPAGATION -> new DownardWeightPropagation();
+      case DOWNARD_WEIGHT_PROPAGATION -> new DownwardWeightPropagation();
       default -> throw new PreesmRuntimeException(
           "heuristicName <" + heuristicName + "> is unknown, can't retrieve the wanted heuristic.");
     };
