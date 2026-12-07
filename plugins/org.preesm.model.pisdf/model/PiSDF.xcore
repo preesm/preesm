@@ -926,6 +926,8 @@ class DelayActor extends NonExecutableActor, RefinementContainer {
 interface Port {
 	String name
 	op PortKind getKind()
+	op Direction getDirection()
+	
 }
 
 abstract class DataPort extends Port, ExpressionHolder {
@@ -955,6 +957,9 @@ abstract class DataPort extends Port, ExpressionHolder {
 
 class DataInputPort extends DataPort {
 	refers Fifo incomingFifo opposite targetPort
+	op Direction getDirection() {
+		return Direction.IN
+	}
 	op PortKind getKind() {
 		return PortKind.DATA_INPUT
 	}
@@ -968,6 +973,9 @@ class DataInputPort extends DataPort {
 
 class DataOutputPort extends DataPort {
 	refers Fifo outgoingFifo opposite sourcePort
+		op Direction getDirection() {
+		return Direction.OUT
+	}
 	op PortKind getKind() {
 		return PortKind.DATA_OUTPUT
 	}
@@ -982,6 +990,9 @@ class DataOutputPort extends DataPort {
 class ConfigInputPort extends Port {
 	refers Dependency incomingDependency opposite getter
 	container Configurable configurable opposite configInputPorts
+		op Direction getDirection() {
+		return Direction.IN
+	}
 	op PortKind getKind() {
 		return PortKind.CFG_INPUT
 	}
@@ -991,6 +1002,9 @@ class ConfigOutputPort extends DataOutputPort, ISetter {
 	op boolean isLocallyStatic() {
 		// config output ports are never considered static
 		return false
+	}
+	op Direction getDirection() {
+		return Direction.OUT
 	}
 	op PortKind getKind() {
 		return PortKind.CFG_OUTPUT

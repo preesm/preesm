@@ -313,10 +313,13 @@ public class SetActorRefinementFeature extends AbstractCustomFeature {
             newRefinement.setInitPrototype(initProto);
             newRefinement.setFilePath(newFilePath.toString());
             actor.setRefinement(newRefinement);
+
+            // Update refinement ports with existing actor ports
+            updateRefinementPortDirection(actor);
           }
         }
       } else {
-        // The file is either a .pi or a .IDL file, it is not accepted for DelayActor
+        // The file is a .pi file, it is not accepted for DelayActor
         validRefinement = true;
         final PiSDFRefinement createPiSDFRefinement = PiMMUserFactory.instance.createPiSDFRefinement();
         createPiSDFRefinement.setFilePath(newFilePath.toString());
@@ -324,6 +327,15 @@ public class SetActorRefinementFeature extends AbstractCustomFeature {
         this.hasDoneChanges = true;
       }
     } while (!validRefinement);
+  }
+
+  private void updateRefinementPortDirection(RefinementContainer refinementcont) {
+
+    if (refinementcont instanceof final Actor actor && actor.getRefinement() instanceof final CHeaderRefinement cRef) {
+      actor.getAllDataPorts().forEach(
+          port -> cRef.getLoopPrototype().getArguments().stream().filter(fa -> fa.getName().equals(port.getName()))
+              .findFirst().ifPresent(fa -> fa.setDirection(port.getDirection())));
+    }
   }
 
   /**
