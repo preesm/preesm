@@ -57,6 +57,7 @@ import org.preesm.algorithm.model.dag.DAGVertex;
 import org.preesm.algorithm.model.dag.DirectedAcyclicGraph;
 import org.preesm.algorithm.pisdf.pimm2srdag.StaticPiMM2MapperDAGVisitor;
 import org.preesm.algorithm.schedule.model.ActorSchedule;
+import org.preesm.algorithm.schedule.model.CommunicationActor;
 import org.preesm.algorithm.schedule.model.Schedule;
 import org.preesm.algorithm.synthesis.SynthesisResult;
 import org.preesm.algorithm.synthesis.schedule.algos.IScheduler;
@@ -130,7 +131,8 @@ public class PeriodicMappingFromPiMMTask extends AbstractMappingFromDAG {
     final Map<ComponentInstance, List<DAGVertex>> schedByCI = new LinkedHashMap<>();
     for (final Schedule sd : scheduleAndMap.schedule.getChildren()) {
       if (sd instanceof final ActorSchedule as) {
-        final List<AbstractActor> seqActors = as.getActorList();
+        final List<AbstractActor> seqActors = as.getActorList().stream().filter(a -> !(a instanceof CommunicationActor))
+            .toList();
         nbScheduledActors += seqActors.size();
         if (!seqActors.isEmpty()) {
           final AbstractActor aaFirst = seqActors.get(0);
