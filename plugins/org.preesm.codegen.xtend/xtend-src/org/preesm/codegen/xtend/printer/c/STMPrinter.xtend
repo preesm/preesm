@@ -3,23 +3,14 @@ package org.preesm.codegen.xtend.printer.c
 
 import java.util.Date
 import java.util.LinkedHashMap
-import java.util.LinkedHashSet
 import java.util.List
 import org.preesm.codegen.model.Buffer
-import org.preesm.codegen.model.Call
 import org.preesm.codegen.model.CallBlock
 import org.preesm.codegen.model.CoreBlock
-import org.preesm.codegen.model.Delimiter
-import org.preesm.codegen.model.Direction
-import org.preesm.codegen.model.FifoCall
-import org.preesm.codegen.model.FifoOperation
-import org.preesm.codegen.model.FunctionCall
 import org.preesm.codegen.model.LoopBlock
-import org.preesm.codegen.model.NullBuffer
-import org.preesm.codegen.model.PortDirection
-import org.preesm.codegen.model.SharedMemoryCommunication
-import org.preesm.codegen.model.SpecialCall
+import org.preesm.codegen.model.SubBuffer
 import org.preesm.codegen.model.Variable
+import org.preesm.model.pisdf.util.CHeaderUsedLocator
 
 /**
  * This printer is currently used to print C code only for STM32 cards
@@ -52,10 +43,25 @@ class STMPrinter extends CPrinter {
 			#include "main.h"
 			
 			/* USER CODE BEGIN Includes */
-			#include "preesm_gen.h" //? Do we simply but the includes without the PREESM GEN.h ?
+			«generateUserIncludes()»
 			
 			/* USER CODE END Includes */
 			
+	'''
+	
+	override printBufferDefinition(Buffer buffer) '''
+	«buffer.type» buffer_«buffer.name»[«buffer.getNbToken»]; // «buffer.comment» size:= «buffer.getNbToken»*«buffer.type»
+	'''
+
+	override printSubBufferDefinition(SubBuffer buffer) '''
+	«buffer.type» *const «buffer.name» = («buffer.type»*) («var offset = 0L»buffer_«
+	{offset = buffer.getOffsetInByte
+	 var b = buffer.container;
+	 while(b instanceof SubBuffer){
+		offset = offset + b.getOffsetInByte
+	  	b = b.container
+	  }
+	 b}.name»+«offset»);  // «buffer.comment» size:= «buffer.getNbToken»*«buffer.type»
 	'''
 	
 	override printDeclarationsHeader(List<Variable> list) '''
@@ -67,6 +73,11 @@ class STMPrinter extends CPrinter {
 	//MD5 Update ?
 	
 	'''
+	def CharSequence generateUserIncludes(){
+	    val findAllCHeaderFileNamesUsed = CHeaderUsedLocator.findAllCHeaderFileNamesUsed(getEngine.algo)
+		
+		return findAllCHeaderFileNamesUsed.map["#include \""+ it +"\""].join("\n");
+	}
 	
 	override printDefinitionsFooter(List<Variable> list) '''
 	«super.printDefinitionsFooter(list)»
@@ -139,7 +150,7 @@ class STMPrinter extends CPrinter {
 		}
 		/* USER CODE END 3 */
 
-		return NULL;
+		//return NULL;
 	}
 
 	«IF block2.codeElts.empty» 
