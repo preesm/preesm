@@ -58,6 +58,7 @@ import org.eclipse.graphiti.util.IColorConstant;
 import org.preesm.model.pisdf.AbstractActor;
 import org.preesm.model.pisdf.ExecutableActor;
 import org.preesm.model.pisdf.Port;
+import org.preesm.model.pisdf.statictools.PiMMHelper;
 import org.preesm.ui.pisdf.util.PortNameValidator;
 import org.preesm.ui.utils.DialogUtil;
 
@@ -219,6 +220,9 @@ public abstract class AbstractAddActorPortFeature extends AbstractCustomFeature 
       }
       // Get the new Port and add it to the Graph
       final Port newPort = getNewPortW(portName, actor);
+
+      // Check and update port in actor refinement if applicable
+      PiMMHelper.updatePortRefinement(newPort);
 
       // Add graphical representation of this port
       addPictogramElement(pe, newPort);

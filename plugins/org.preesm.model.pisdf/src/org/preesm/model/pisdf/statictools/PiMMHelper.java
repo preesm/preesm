@@ -55,7 +55,9 @@ import org.preesm.commons.exceptions.PreesmRuntimeException;
 import org.preesm.commons.logger.PreesmLogger;
 import org.preesm.model.pisdf.AbstractActor;
 import org.preesm.model.pisdf.AbstractVertex;
+import org.preesm.model.pisdf.Actor;
 import org.preesm.model.pisdf.BroadcastActor;
+import org.preesm.model.pisdf.CHeaderRefinement;
 import org.preesm.model.pisdf.ConfigOutputPort;
 import org.preesm.model.pisdf.DataInputInterface;
 import org.preesm.model.pisdf.DataInputPort;
@@ -66,11 +68,13 @@ import org.preesm.model.pisdf.Delay;
 import org.preesm.model.pisdf.DelayActor;
 import org.preesm.model.pisdf.Fifo;
 import org.preesm.model.pisdf.ForkActor;
+import org.preesm.model.pisdf.FunctionArgument;
 import org.preesm.model.pisdf.InterfaceActor;
 import org.preesm.model.pisdf.JoinActor;
 import org.preesm.model.pisdf.PeriodicElement;
 import org.preesm.model.pisdf.PersistenceLevel;
 import org.preesm.model.pisdf.PiGraph;
+import org.preesm.model.pisdf.Port;
 import org.preesm.model.pisdf.PortMemoryAnnotation;
 import org.preesm.model.pisdf.RoundBufferActor;
 import org.preesm.model.pisdf.factory.PiMMUserFactory;
@@ -613,5 +617,28 @@ public class PiMMHelper {
     } else if (graphPeriod == 0) {
       PreesmLogger.getLogger().info("No period for the graph.");
     }
+  }
+
+  public static void updatePortRefinement(Port port) {
+    if (!(port.getContainingActor() instanceof final Actor containingActor)
+        || !(containingActor.getRefinement() instanceof final CHeaderRefinement cRef)
+        || (cRef.getLoopPrototype() == null)) {
+      return;
+    }
+
+    final FunctionArgument fa = cRef.getLoopPrototype().getArgument(port.getName());
+
+    if (fa == null) {
+      return;
+    }
+
+    fa.setDirection(port.getDirection());
+
+    final Boolean isConfig = switch (port.getKind()) {
+      case CFG_INPUT, CFG_OUTPUT -> true;
+      default -> false;
+    };
+
+    fa.setIsConfigurationParameter(isConfig);
   }
 }

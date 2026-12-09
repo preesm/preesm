@@ -927,18 +927,17 @@ interface Port {
 	String name
 	op PortKind getKind()
 	op Direction getDirection()
-	
-}
-
-abstract class DataPort extends Port, ExpressionHolder {
-	op Expression getPortRateExpression() {
-		return getExpression
-	}
 	op AbstractActor getContainingActor() {
 		if (eContainer() instanceof AbstractActor) {
 			return eContainer() as AbstractActor;
 		}
 		return null;
+	}
+}
+
+abstract class DataPort extends Port, ExpressionHolder {
+	op Expression getPortRateExpression() {
+		return getExpression
 	}
 	PortMemoryAnnotation ^annotation
 	op Parameter[] getInputParameters() {
@@ -1308,6 +1307,10 @@ class FunctionPrototype {
 	}
 	op boolean isCPP() {
 		return isCPPdefinition || arguments.exists[isCPPdefinition]
+	}
+	// Return null if not found
+	op FunctionArgument getArgument(String argName) {
+		arguments.findFirst[it.name.equals(argName)]
 	}
 }
 

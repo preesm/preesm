@@ -66,6 +66,7 @@ import org.preesm.model.pisdf.RefinementContainer;
 import org.preesm.model.pisdf.check.RefinementChecker;
 import org.preesm.model.pisdf.factory.PiMMUserFactory;
 import org.preesm.model.pisdf.header.parser.HeaderParser;
+import org.preesm.model.pisdf.statictools.PiMMHelper;
 import org.preesm.ui.pisdf.util.PiMMUtil;
 import org.preesm.ui.utils.FileUtils;
 
@@ -331,10 +332,9 @@ public class SetActorRefinementFeature extends AbstractCustomFeature {
 
   private void updateRefinementPortDirection(RefinementContainer refinementcont) {
 
-    if (refinementcont instanceof final Actor actor && actor.getRefinement() instanceof final CHeaderRefinement cRef) {
-      actor.getAllDataPorts().forEach(
-          port -> cRef.getLoopPrototype().getArguments().stream().filter(fa -> fa.getName().equals(port.getName()))
-              .findFirst().ifPresent(fa -> fa.setDirection(port.getDirection())));
+    // Check and update port in actor refinement if applicable
+    if (refinementcont instanceof final Actor actor) {
+      actor.getAllPorts().forEach(PiMMHelper::updatePortRefinement);
     }
   }
 
