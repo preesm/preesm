@@ -71,8 +71,6 @@ public class BasicBalancing extends BalancingHeuristic {
           "cluster repetition is not divisible by nPEs. Consider using Complete Balancing Heuristic instead");
     }
 
-    // clusterRepetition, without the rest. Used to compute scale and scale1
-
     // Number of time the cluster will be repeated in top graph, without rest
     final long scale = MathFunctionsHelper.gcd(clusterRepetition, nPEs);
 

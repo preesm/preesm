@@ -22,16 +22,17 @@ public class HeuristicGetter {
   }
 
   // Default heuristic names
-  public static final String COMPLETE_BALANCING            = "complete balancing";
-  public static final String BASIC_BALANCING               = "basic balancing";
-  public static final String URC_IDENTIFIER                = "urc";
-  public static final String SRV_IDENTIFIER                = "srv";
-  public static final String SIMPLE_FPGA_IDENTIFIER        = "simple FPGA arch";
-  public static final String DOWNARD_WEIGHT_PROPAGATION    = "downward weight propagation";
-  public static final String VALUE_VERTICAL_HEURISTIC_NONE = "None";
+  public static final String COMPLETE_BALANCING          = "complete balancing";
+  public static final String BASIC_BALANCING             = "basic balancing";
+  public static final String URC_IDENTIFIER              = "urc";
+  public static final String SRV_IDENTIFIER              = "srv";
+  public static final String SIMPLE_FPGA_IDENTIFIER      = "simple FPGA arch";
+  public static final String DOWNWARD_WEIGHT_PROPAGATION = "downward weight propagation";
+  public static final String NONE                        = "None";
 
   /**
-   * Method used to retrieve any heuristic of any kind.
+   * Method used to retrieve any heuristic of any kind. If one wants to add a new heuristic, one has to add its name as
+   * public static final String, and add a case in this method so that it can be retrieved.
    *
    * @param heuristicName
    *          the name of the heuristic (preferably described by an public static final attribute)
@@ -45,7 +46,7 @@ public class HeuristicGetter {
       case SIMPLE_FPGA_IDENTIFIER -> new SimpleFPGAIdentifier();
       case COMPLETE_BALANCING -> new CompleteBalancing();
       case BASIC_BALANCING -> new BasicBalancing();
-      case DOWNARD_WEIGHT_PROPAGATION -> new DownwardWeightPropagation();
+      case DOWNWARD_WEIGHT_PROPAGATION -> new DownwardWeightPropagation();
       default -> throw new PreesmRuntimeException(
           "heuristicName <" + heuristicName + "> is unknown, can't retrieve the wanted heuristic.");
     };

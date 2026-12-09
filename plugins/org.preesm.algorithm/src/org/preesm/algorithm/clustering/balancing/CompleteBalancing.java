@@ -69,8 +69,8 @@ public class CompleteBalancing extends BalancingHeuristic {
     }
 
     // The balancing might create multiple clusters if needed. The return object is then a list of clusters
-    final List<PiGraph> clusters = new ArrayList<>();
-    clusters.add(cluster1);
+    final List<PiGraph> result = new ArrayList<>();
+    result.add(cluster1);
 
     // Used for logs
     final List<Long> cluster1OldExprs = cluster1.getAllDataPorts().stream()
@@ -78,47 +78,44 @@ public class CompleteBalancing extends BalancingHeuristic {
     List<Long> oldExprs;
     String log;
 
-    // Here, we make a distinction between "subgraph" and "cluster".
-    // Subgraph means the pack of actors, independently if they are in hierarchical actor or not,
-    // and cluster means the hierarchical actor, independently of the contained actors.
+    /** Setting up all the parameters */
 
-    // Computing The number of time the subgraph will be repeated.
-    // For example, if actor A is repeating 8 times and actor B 16 times, then clusterRepetition will be equal to 8.
+    // Computing The number of time a cluster is repeated.
+    // For example, if actor A is repeating 8 times and actor B 16 times, then clusterRep equals 8.
     final long clusterRep = brv.get(cluster1);
 
-    // final long test = computeScalingFactor(cluster1, brv.get(cluster1), nPEs);
-
-    // if nPEs is not a divisor of clusterRepetition, rest != 0
+    // if nPEs is not a divisor of clusterRep, rest != 0
     // if cluster repetition < nPEs, we manually set rest to 0
+    // (nPEs = number of processing elements)
     final long rest = clusterRep >= nPEs ? clusterRep % nPEs : 0;
 
     // clusterRepetition, without the rest.
-    final long perfectClusterRep = clusterRep - rest;
+    // It is 'ideal' in the way that everything is simpler when the rest equals 0
+    final long idealClusterRep = clusterRep - rest;
 
     // Number of time the cluster will be repeated in top graph, without rest
-    // If cluster repetition < nPEs, we manually set it to perfectClusterRep
-    // For example, if clusterRep = 12 and nPEs = 8, then outerRep = 4.
-    final long perfectOuterRep = clusterRep >= nPEs ? MathFunctionsHelper.gcd(perfectClusterRep, nPEs)
-        : perfectClusterRep;
+    // If cluster repetition < nPEs, we manually set it to idealClusterRep
+    // For example, if idealClusterRep = 12 and nPEs = 8, then idealOuterRep = 4.
+    final long idealOuterRep = clusterRep >= nPEs ? MathFunctionsHelper.gcd(idealClusterRep, nPEs) : idealClusterRep;
 
     // Number of repetition of subgraph in cluster,
     // For example, if clusterRep = 12 and nPEs = 8, then innerRep = 3.
-    final long perfectInnerRep = perfectClusterRep / perfectOuterRep;
+    final long idealInnerRep = idealClusterRep / idealOuterRep;
 
     // Number of time cluster1 will be repeated in top graph
-    final long outerRep1 = perfectOuterRep - rest; // if rest = 0, nothing happens
+    final long outerRep1 = idealOuterRep - rest; // if rest = 0, nothing happens
 
-    // Number of time subgraph will be repeated in total, with cluster1 weights
-    final long subgraphRep1 = outerRep1 * perfectInnerRep; // same: if rest = 0, nothing happens
+    // Number of time the cluster will be repeated in total, with cluster1 weights
+    final long clusterRep1 = outerRep1 * idealInnerRep; // if rest = 0, nothing happens
 
     // Number of repetition of subgraph in cluster1
-    final long innerRep1 = subgraphRep1 / outerRep1;
+    final long innerRep1 = clusterRep1 / outerRep1;
 
-    // ===========================================================================================================
+    /// ===========================================================================================================
     //
-    // CLUSTER1'S INTERFACES'S PORTS EXPRESSION MODIFICATION
+    /// CLUSTER1 INTERFACES RATE MODIFICATION
     //
-    // ===========================================================================================================
+    ///============================================================================================================
     for (final DataInterface dataInterface : cluster1.getDataInterfaces()) {
 
       long interfaceExpr;
@@ -182,11 +179,12 @@ public class CompleteBalancing extends BalancingHeuristic {
       PreesmLogger.getLogger().info(log);
     }
 
-    // ===========================================================================================================
+    /// ===========================================================================================================
     //
-    // BUILDING CLUSTER2 (IF NEEDED)
+    /// BUILDING CLUSTER2 (IF NEEDED)
     //
-    // ===========================================================================================================
+    ///============================================================================================================
+
     // If the rest of division of the cluster repetition and the number of PEs is not equal to 0,
     // Then we have to duplicate the cluster in two, with two different repetitions, and two different scales.
     // For example, if a cluster is repeating itself 9 times (clusterRepetition = 9),
@@ -202,19 +200,15 @@ public class CompleteBalancing extends BalancingHeuristic {
       final String cluster1Name = cluster1.getName();
       cluster2.setName(cluster1Name + "_1");
       cluster1.setName(cluster1Name + "_0");
-      clusters.add(cluster2);
+      result.add(cluster2);
 
       // Number of repetition of subgraph in cluster2
-      final long innerRep2 = perfectInnerRep + 1;
+      final long innerRep2 = idealInnerRep + 1;
 
       // Number of time cluster2 will be repeated in top graph
       final long outerRep2 = rest;
 
-      // ===========================================================================================================
-      //
-      // DEPENDENCIES CREATION
-      //
-      // ===========================================================================================================
+      /** DEPENDENCIES CREATION */
       for (final ConfigInputInterface param : cluster2.getConfigInputInterfaces()) {
         final ConfigInputInterface oriParam = PreesmCopyTracker.getSource(param);
         final Dependency oriDep = oriParam.getGraphPort().getIncomingDependency();
@@ -224,11 +218,8 @@ public class CompleteBalancing extends BalancingHeuristic {
         param.getGraphPort().setIncomingDependency(newDep);
         topgraph.addDependency(newDep);
       }
-      // ===========================================================================================================
-      //
-      // FORK/BROADCAST ACTOR CREATION/MODIFICATION
-      //
-      // ===========================================================================================================
+
+      /** FORK/BROADCAST ACTOR CREATION/MODIFICATION */
       long forkCounter = 0;
       int interfaceIdx = 0;
       final int nbrInputInterfaces = cluster1.getDataInputInterfaces().size();
@@ -244,7 +235,7 @@ public class CompleteBalancing extends BalancingHeuristic {
 
         final AbstractActor previousActor = inputInterface1.getGraphPort().getFifo().getSource();
 
-        // BROADCAST MODIFICATION ================================================================================
+        // BROADCAST MODIFICATION
         // If previous actor is a broadcast actor we add one output port for cluster2, in the outer broadcast
         if (previousActor instanceof final BroadcastActor brdActor) {
           // Log util
@@ -300,7 +291,7 @@ public class CompleteBalancing extends BalancingHeuristic {
           inputInterface2.getDataPort().setExpression(interfaceExpr);
           inputInterface2.getGraphPort().setExpression(interfaceExpr);
 
-          // FORK CREATION ================================================================================
+          // FORK CREATION
         } else {
           // Creating fork actor
           final ForkActor forkActor = PiMMUserFactory.instance.createForkActor();
@@ -356,11 +347,8 @@ public class CompleteBalancing extends BalancingHeuristic {
           }
         }
       }
-      // ===========================================================================================================
-      //
-      // JOIN ACTOR CREATION
-      //
-      // ===========================================================================================================
+
+      /** JOIN ACTOR CREATION */
       long joinCounter = 0;
       interfaceIdx = 0;
       final int nbrOutputInterfaces = cluster1.getDataOutputInterfaces().size();
@@ -424,8 +412,8 @@ public class CompleteBalancing extends BalancingHeuristic {
       }
     }
     // Facilitate the memory reuse in cluster
-    clusters.forEach(ClusteringHelper::addSpecialActors);
-    return clusters;
+    result.forEach(ClusteringHelper::addSpecialActors);
+    return result;
 
   }
 }

@@ -39,7 +39,6 @@ import org.preesm.workflow.implement.AbstractWorkflowNodeImplementation;
 public class ClusterIdentifier {
 
   private ClusterIdentifier() {
-    // Forbid instantiation
   }
 
   /**
@@ -72,25 +71,23 @@ public class ClusterIdentifier {
     final boolean debug = ClusterCreationTask.VALUE_TRUE
         .equalsIgnoreCase(parameters.get(ClusterCreationTask.PARAM_DEBUG));
     final String vertiIdentifierName = parameters
-        .getOrDefault(ClusterCreationTask.PARAM_VERTICAL_HEURISTIC, HeuristicGetter.VALUE_VERTICAL_HEURISTIC_NONE)
-        .toLowerCase();
+        .getOrDefault(ClusterCreationTask.PARAM_VERTICAL_HEURISTIC, HeuristicGetter.NONE).toLowerCase();
     final String horizIdentifierName = parameters.getOrDefault(ClusterCreationTask.PARAM_HORIZONTAL_HEURISTIC, "")
         .toLowerCase();
     final String balancerName = parameters.getOrDefault(ClusterCreationTask.PARAM_BALANCING_HEURISTIC, "")
         .toLowerCase();
 
-    final boolean verticalEnabled = !HeuristicGetter.VALUE_VERTICAL_HEURISTIC_NONE.toLowerCase()
-        .equals(vertiIdentifierName);
+    final boolean verticalEnabled = !HeuristicGetter.NONE.toLowerCase().equals(vertiIdentifierName);
 
     // Retrieving heuristics
     final HorizontalHeuristic horizIdentifier = (HorizontalHeuristic) HeuristicGetter.getHeuristic(horizIdentifierName);
     final BalancingHeuristic clusterBalancer = (BalancingHeuristic) HeuristicGetter.getHeuristic(balancerName);
 
-    // ===========================================================================================================
+    /// ===========================================================================================================
     //
-    // VERTICAL CLUSTERING
+    /// VERTICAL CLUSTERING
     //
-    // ===========================================================================================================
+    /// ===========================================================================================================
     VerticalHeuristic vertiIdentifier = null;
     if (verticalEnabled) {
       vertiIdentifier = (VerticalHeuristic) HeuristicGetter.getHeuristic(vertiIdentifierName);
@@ -111,11 +108,11 @@ public class ClusterIdentifier {
       exportGraph(algorithm, "/Algo/generated/clustering-debug/1.vertical/", workflow);
     }
 
-    // ===========================================================================================================
+    /// ===========================================================================================================
     //
-    // HORIZONTAL CLUSTERING
+    /// HORIZONTAL CLUSTERING
     //
-    // ===========================================================================================================
+    /// ===========================================================================================================
     // It will modify the algorithm graph & return the created subgraphs list
 
     horizIdentifier.initHeuristicParameters(algorithm, scenario, architecture, parameters);
@@ -139,11 +136,11 @@ public class ClusterIdentifier {
       exportGraph(algorithm, "/Algo/generated/clustering-debug/2.horizontal", workflow);
     }
 
-    // ===========================================================================================================
+    /// ===========================================================================================================
     //
-    // BALANCING
+    /// BALANCING
     //
-    // ===========================================================================================================
+    /// ===========================================================================================================
     // It will modify cluster lists and clusters' input and output weights
     final long nPEs = ClusteringHelper.computeSingleNodeCoreEquivalent(scenario);
 
@@ -165,11 +162,11 @@ public class ClusterIdentifier {
       exportGraph(algorithm, "/Algo/generated/clustering-debug/3.balanced/", workflow);
     }
 
-    // ===========================================================================================================
+    /// ===========================================================================================================
     //
-    // CLUSTERS CONSTRAINTS
+    /// CLUSTERS CONSTRAINTS
     //
-    // ===========================================================================================================
+    /// ===========================================================================================================
     // It will modify the scenario by adding constraints.
 
     for (final PiGraph cluster : clusters2) {
