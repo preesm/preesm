@@ -1,6 +1,7 @@
 // TODO Put copyright
 package org.preesm.codegen.xtend.printer.c
 
+import java.io.IOException
 import java.util.Date
 import java.util.LinkedHashMap
 import java.util.List
@@ -11,6 +12,9 @@ import org.preesm.codegen.model.LoopBlock
 import org.preesm.codegen.model.SubBuffer
 import org.preesm.codegen.model.Variable
 import org.preesm.model.pisdf.util.CHeaderUsedLocator
+import org.preesm.commons.files.PreesmResourcesHelper
+import java.util.Arrays
+import org.preesm.commons.exceptions.PreesmRuntimeException
 
 /**
  * This printer is currently used to print C code only for STM32 cards
@@ -25,7 +29,19 @@ class STM32Printer extends CPrinter {
 	}
 	
 	override generateStandardLibFiles() {
-		return new LinkedHashMap()
+		val result = new LinkedHashMap();
+		val String stdFilesFolder = "/stdfiles/c/"
+		val files = Arrays.asList(#[
+						"fifo.c",
+						"fifo.h"
+					]);
+		files.forEach[it | try {
+			result.put(it, PreesmResourcesHelper.instance.read(stdFilesFolder + it, this.class))
+		} catch (IOException exc) {
+			throw new PreesmRuntimeException("Could not generated content for " + it, exc)
+		}]
+		result.put("preesm_gen.h",generatePreesmHeader(files))
+		return result
 	}
 	
 	override printCoreBlockHeader(CoreBlock block) '''
@@ -38,12 +54,10 @@ class STM32Printer extends CPrinter {
 			 * Code generated for processing element «block.name» (ID=«block.coreID»).
 			 */
 			 /* USER CODE END Header */
-			
 			 /* Includes ------------------------------------------------------------------*/
-			#include "main.h"
 			
 			/* USER CODE BEGIN Includes */
-			«generateUserIncludes()»
+			#include "preesm_gen.h"
 			
 			/* USER CODE END Includes */
 			
@@ -73,11 +87,6 @@ class STM32Printer extends CPrinter {
 	//MD5 Update ?
 	
 	'''
-	def CharSequence generateUserIncludes(){
-	    val findAllCHeaderFileNamesUsed = CHeaderUsedLocator.findAllCHeaderFileNamesUsed(getEngine.algo)
-		
-		return findAllCHeaderFileNamesUsed.map["#include \""+ it +"\""].join("\n");
-	}
 	
 	override printDefinitionsFooter(List<Variable> list) '''
 	«super.printDefinitionsFooter(list)»
