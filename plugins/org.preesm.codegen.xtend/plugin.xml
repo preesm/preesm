@@ -104,9 +104,9 @@
             </core_type>
          </printer>
          <printer
-            class="org.preesm.codegen.xtend.printer.c.STMPrinter"
+            class="org.preesm.codegen.xtend.printer.c.STM32Printer"
             extension=".c">
-            <core_type type="STM">
+            <core_type type="STM32">
             </core_type>
          </printer>
       </printers>

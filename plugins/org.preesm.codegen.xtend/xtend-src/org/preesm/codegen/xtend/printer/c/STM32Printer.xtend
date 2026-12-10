@@ -17,7 +17,7 @@ import org.preesm.model.pisdf.util.CHeaderUsedLocator
  *
  * @author mmegret
  */
-class STMPrinter extends CPrinter {
+class STM32Printer extends CPrinter {
 	
 	new() {
 		// do not generate a main file
