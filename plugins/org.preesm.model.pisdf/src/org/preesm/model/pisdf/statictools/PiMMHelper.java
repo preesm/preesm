@@ -86,10 +86,6 @@ import org.preesm.model.pisdf.factory.PiMMUserFactory;
 @Deprecated
 public class PiMMHelper {
 
-  private PiMMHelper() {
-    // forbid instantiation
-  }
-
   /**
    * List of connectedComponents contained in a graph
    *
@@ -110,10 +106,12 @@ public class PiMMHelper {
    * |______________________________________|
    *  }
    */
+  private PiMMHelper() {
+    // forbid instantiation
+  }
 
   /**
    * Test if a given CC contains an interface actor or not.
-   *
    *
    * @param cc
    *          the connected component to test
@@ -404,37 +402,41 @@ public class PiMMHelper {
     final List<Delay> toRemove = new ArrayList<>();
     for (final Fifo fifo : piGraph.getFifosWithDelay()) {
       final Delay delay = fifo.getDelay();
+
+      if (delay.getSizeExpression().evaluateAsLong() == 0) {
+        toRemove.add(delay);
+        continue;
+      }
+
       // 0. Rename all the data ports of delay actors
       delay.getDelayActor().getDataInputPort().setName(fifo.getTargetPort().getName());
       delay.getDelayActor().getDataOutputPort().setName(fifo.getSourcePort().getName());
+
       // 1. For the top graph, we convert every locally persistent delays to permanent ones.
       if (delay.getLevel().equals(PersistenceLevel.LOCAL)) {
         delay.setLevel(PersistenceLevel.PERMANENT);
       }
-      if (delay.getSizeExpression().evaluateAsLong() == 0) {
-        toRemove.add(delay);
-      }
     }
-    final StringBuilder sb = new StringBuilder("Following delays are removed since their size is 0: ");
-    for (final Delay d : toRemove) {
-      final Fifo f = d.getContainingFifo();
-      f.setDelay(null);
-      piGraph.removeDelay(d);
-      sb.append(d.getName() + "; ");
-    }
-    if (!toRemove.isEmpty()) {
-      PreesmLogger.getLogger().info(sb::toString);
-    }
-    // 2. We deal with hierarchical stuff
+    removeUselessDelays(toRemove, piGraph);
+
+    // 2. We deal with hierarchy
     piGraph.getChildrenGraphs().stream().filter(g -> !g.isCluster()).forEach(g -> recursiveRemovePersistence(g));
   }
 
   private static void recursiveRemovePersistence(final PiGraph graph) {
-    // We assume that if the user want to make a delay persist across multiple levels,
-    // he did it explicitly.
+    final List<Delay> toRemove = new ArrayList<>();
+
+    // We assume that if the user want to make a delay persist across multiple levels, he did it explicitly.
     for (final Fifo fifo : graph.getFifosWithDelay()) {
       final Delay delay = fifo.getDelay();
       final String delayShortID = delay.getId();
+
+      if (delay.getSizeExpression().evaluateAsLong() == 0) {
+        toRemove.add(delay);
+        continue;
+      }
+
+      // 0. Rename all the data ports of delay actors
       delay.getDelayActor().getDataInputPort().setName(fifo.getTargetPort().getName());
       delay.getDelayActor().getDataOutputPort().setName(fifo.getSourcePort().getName());
       if (delay.getLevel().equals(PersistenceLevel.LOCAL)) {
@@ -466,7 +468,32 @@ public class PiMMHelper {
                 + "Please Contact PREESM developers.");
       }
     }
-    graph.getChildrenGraphs().forEach(g -> recursiveRemovePersistence(g));
+    removeUselessDelays(toRemove, graph);
+    graph.getChildrenGraphs().stream().filter(g -> !g.isCluster()).forEach(g -> recursiveRemovePersistence(g));
+  }
+
+  /**
+   * Removing useless delays (that have a expression set to 0). It prints the delays that have been deleted.
+   *
+   * @param useless
+   *          the list of useless delays
+   * @param graph
+   *          the graph containing the delays
+   */
+  private static void removeUselessDelays(List<Delay> useless, PiGraph graph) {
+    final StringBuilder sb = new StringBuilder("Following delays are removed since their size is 0: ");
+    for (final Delay d : useless) {
+      final Fifo f = d.getContainingFifo();
+      if (!graph.getFifos().contains(f)) {
+        continue;
+      }
+      f.setDelay(null);
+      graph.removeDelay(d);
+      sb.append(d.getName()).append("; ");
+    }
+    if (!useless.isEmpty()) {
+      PreesmLogger.getLogger().info(sb::toString);
+    }
   }
 
   /**
@@ -482,54 +509,59 @@ public class PiMMHelper {
     final Fifo containingFifo = delay.getContainingFifo();
     final String type = containingFifo.getType();
     final String delayExpression = delay.getSizeExpression().getExpressionAsString();
+
     // 1. First we remove the level of persistence associated with the delay
-    delay.setLevel(PersistenceLevel.LOCAL);
+    delay.setLevel(PersistenceLevel.NONE);
 
     // 2. We create the interfaces that we need to communicate with the upper level
-    // Add the DataInputInterface to the graph
     final DataInputInterface setterIn = PiMMUserFactory.instance.createDataInputInterface();
-    // We remove the "delay_" mention at the beginning
-    // TODO: fix this with much shorter name !
+    final DataOutputInterface getterOut = PiMMUserFactory.instance.createDataOutputInterface();
+
+    // Add the DataInputInterface to the graph
     final DataInputPort targetPort = containingFifo.getTargetPort();
     final String setterName = "in_" + targetPort.getContainingActor().getName() + "_" + targetPort.getName();
     setterIn.setName(setterName);
     setterIn.getDataPort().setName(setterName);
     setterIn.getDataPort().setAnnotation(PortMemoryAnnotation.READ_ONLY);
     setterIn.getDataPort().setExpression(delayExpression);
+    graph.addActor(setterIn);
+
     // Add the DataOutputInterface to the graph
-    final DataOutputInterface getterOut = PiMMUserFactory.instance.createDataOutputInterface();
     final DataOutputPort sourcePort = containingFifo.getSourcePort();
     final String getterName = "out_" + sourcePort.getContainingActor().getName() + "_" + sourcePort.getName();
     getterOut.setName(getterName);
     getterOut.getDataPort().setName(getterName);
     getterOut.getDataPort().setAnnotation(PortMemoryAnnotation.WRITE_ONLY);
     getterOut.getDataPort().setExpression(delayExpression);
-    graph.addActor(setterIn);
     graph.addActor(getterOut);
 
     // 3. Now we connect the newly created interfaces to the delay
+
     // Add the setter FIFO
     // Connect the setter interface to the delay
     final DelayActor originalDelayActor = delay.getDelayActor();
     final Fifo fifoSetter = PiMMUserFactory.instance.createFifo(setterIn.getDataPort(),
         originalDelayActor.getDataInputPort(), type);
+    graph.addFifo(fifoSetter);
+
     // Add the getter FIFO
     // Connect the delay interface to the getter
     final Fifo fifoGetter = PiMMUserFactory.instance.createFifo(originalDelayActor.getDataOutputPort(),
         getterOut.getDataPort(), type);
-    graph.addFifo(fifoSetter);
     graph.addFifo(fifoGetter);
 
     // 4. Now we create the feed back FIFO in the upper-level
-    // 5. We set the expression of the corresponding ports on the graph
-    final DataInputPort inPort = setterIn.getGraphPort();
+
     // Add the input port
+    final DataInputPort inPort = setterIn.getGraphPort();
     inPort.setExpression(delayExpression);
     inPort.setAnnotation(PortMemoryAnnotation.WRITE_ONLY);
+
     // Add the output port
     final DataOutputPort outPort = getterOut.getGraphPort();
     outPort.setExpression(delayExpression);
     outPort.setAnnotation(PortMemoryAnnotation.READ_ONLY);
+
     // Now set the source / target port of the FIFO
     final Fifo fifoPersistence = PiMMUserFactory.instance.createFifo(outPort, inPort, type);
     graph.getContainingPiGraph().addFifo(fifoPersistence);
