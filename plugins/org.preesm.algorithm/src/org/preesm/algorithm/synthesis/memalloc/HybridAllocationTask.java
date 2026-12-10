@@ -35,14 +35,16 @@ import org.preesm.workflow.implement.AbstractWorkflowNodeImplementation;
     outputs = {
       @Port(name = AbstractWorkflowNodeImplementation.KEY_ALLOCATION, type = Allocation.class, description = "") },
 
-    shortDescription = "Creates an Allocation for the input graph, using the MEG technique for the first hierarchical "
-        + "levels, and a PiMM based technique for the last hierarchical levels.",
+    shortDescription = "Creates an Allocation for the input graph, using the MEG method for the first hierarchical "
+        + "level, and a PiMM based technique for the clusters.",
 
     description = """
-        The classical allocation technique in PREESM is based on a Memory Exculsion Graph (MEG) that is itself
-        based on the SrDAG of the input application. To get more information, go see the MEG Builder, MEG Updater,
-        Memory Scripts, and the Memory Allocation tasks. For clusters, the allocation must be different since the MEG
-        can't be built as an SrDAG is never built for clusters. This task allows to allocate the top graph with a MEG,
+        The classical allocation technique in PREESM is based on a Memory Exculsion Graph (MEG) that is itself \
+        based on the SrDAG version of the input PiSDF graph. To get more information, go see the MEG Builder, \
+        Updater, Memory Scripts, and the Memory Allocation tasks.
+        For clusters, the allocation must be different since the MEG can't be built \
+        as clusters are never transformed into an SrDAG graph.
+        This task allows to allocate the top graph with a MEG, \
         and bottom levels that are clusters with a PiMM based allocation method.
         """,
 

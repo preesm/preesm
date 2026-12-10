@@ -71,15 +71,17 @@ import org.preesm.workflow.implement.AbstractWorkflowNodeImplementation;
                 effect = "Divides in halves the remaining available PEs and goes up/down depending"
                     + " if the FPS reached are below/above the objective") }),
       @Parameter(name = HybridSchedulerTask.PARAM_BOT_SCHEDULER,
-          values = { @Value(name = HybridSchedulerTask.VALUE_BOT_SCHEDULER_APGAN, effect = "") }, description = ""),
+          values = {
+            @Value(name = HybridSchedulerTask.VALUE_BOT_SCHEDULER_APGAN, effect = "Calls the APGAN Scheduler") },
+          description = "Select the scheduler used for the clusters"),
       @Parameter(name = HybridSchedulerTask.PARAM_VERBOSE,
           values = { @Value(name = HybridSchedulerTask.VALUE_TRUE, effect = ""),
             @Value(name = HybridSchedulerTask.VALUE_FALSE, effect = "") },
-          description = ""),
+          description = "More or less logs"),
       @Parameter(name = HybridSchedulerTask.PARAM_DEBUG,
           values = { @Value(name = HybridSchedulerTask.VALUE_TRUE, effect = ""),
             @Value(name = HybridSchedulerTask.VALUE_FALSE, effect = "") },
-          description = ""), })
+          description = "Activate debug mode"), })
 
 public class HybridSchedulerTask extends ListSchedulerTask {
 
