@@ -85,8 +85,6 @@ class STM32Printer extends CPrinter {
 	/* USER CODE END PV */
 	
 	/* Private function prototypes -----------------------------------------------*/
-	void SystemClock_Config(void);
-	static void MX_GPIO_Init(void);
 	/* USER CODE BEGIN PFP */
 	
 	/* USER CODE END PFP */
@@ -99,31 +97,22 @@ class STM32Printer extends CPrinter {
 	/* USER CODE END 0 */
 	
 	int «(callBlock.eContainer as CoreBlock).name.toLowerCase»(void){
+	/* USER CODE BEGIN 1 */
 	// Monitor MD5 ?
 	
-	/* USER CODE BEGIN 1 */
 	
 	  /* USER CODE END 1 */
 	
 	  /* MCU Configuration--------------------------------------------------------*/
 	
-	  /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-	  HAL_Init();
-	
 	  /* USER CODE BEGIN Init */
 	
 	  /* USER CODE END Init */
-	
-	  /* Configure the system clock */
-	  SystemClock_Config();
 	
 	  /* USER CODE BEGIN SysInit */
 	
 	  /* USER CODE END SysInit */
 	
-	  /* Initialize all configured peripherals */
-	  MX_GPIO_Init();
-	  
 	  /* USER CODE BEGIN 2 */
 		«IF !callBlock.codeElts.empty»// Initialisation(s)«"\n\n"»«ENDIF»
 	'''
