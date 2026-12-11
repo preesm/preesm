@@ -66,6 +66,7 @@ import org.preesm.model.pisdf.RefinementContainer;
 import org.preesm.model.pisdf.check.RefinementChecker;
 import org.preesm.model.pisdf.factory.PiMMUserFactory;
 import org.preesm.model.pisdf.header.parser.HeaderParser;
+import org.preesm.model.pisdf.statictools.PiMMHelper;
 import org.preesm.ui.pisdf.util.PiMMUtil;
 import org.preesm.ui.utils.FileUtils;
 
@@ -313,10 +314,13 @@ public class SetActorRefinementFeature extends AbstractCustomFeature {
             newRefinement.setInitPrototype(initProto);
             newRefinement.setFilePath(newFilePath.toString());
             actor.setRefinement(newRefinement);
+
+            // Update refinement ports with existing actor ports
+            updateRefinementPortDirection(actor);
           }
         }
       } else {
-        // The file is either a .pi or a .IDL file, it is not accepted for DelayActor
+        // The file is a .pi file, it is not accepted for DelayActor
         validRefinement = true;
         final PiSDFRefinement createPiSDFRefinement = PiMMUserFactory.instance.createPiSDFRefinement();
         createPiSDFRefinement.setFilePath(newFilePath.toString());
@@ -324,6 +328,14 @@ public class SetActorRefinementFeature extends AbstractCustomFeature {
         this.hasDoneChanges = true;
       }
     } while (!validRefinement);
+  }
+
+  private void updateRefinementPortDirection(RefinementContainer refinementcont) {
+
+    // Check and update port in actor refinement if applicable
+    if (refinementcont instanceof final Actor actor) {
+      actor.getAllPorts().forEach(PiMMHelper::updatePortRefinement);
+    }
   }
 
   /**
