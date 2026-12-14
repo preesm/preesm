@@ -70,31 +70,38 @@ public class ClusterIdentifier {
         .equalsIgnoreCase(parameters.get(ClusterCreationTask.PARAM_VERBOSE));
     final boolean debug = ClusterCreationTask.VALUE_TRUE
         .equalsIgnoreCase(parameters.get(ClusterCreationTask.PARAM_DEBUG));
-    final String vertiIdentifierName = parameters
+    final String vertiIdentifierNames = parameters
         .getOrDefault(ClusterCreationTask.PARAM_VERTICAL_HEURISTIC, HeuristicGetter.NONE).toLowerCase();
-    final String horizIdentifierName = parameters.getOrDefault(ClusterCreationTask.PARAM_HORIZONTAL_HEURISTIC, "")
+    final String horizIdentifierNames = parameters.getOrDefault(ClusterCreationTask.PARAM_HORIZONTAL_HEURISTIC, "")
         .toLowerCase();
     final String balancerName = parameters.getOrDefault(ClusterCreationTask.PARAM_BALANCING_HEURISTIC, "")
         .toLowerCase();
 
-    final boolean verticalEnabled = !HeuristicGetter.NONE.toLowerCase().equals(vertiIdentifierName);
+    final boolean verticalEnabled = !HeuristicGetter.NONE.toLowerCase().equals(vertiIdentifierNames);
 
-    // Retrieving heuristics
-    final HorizontalHeuristic horizIdentifier = (HorizontalHeuristic) HeuristicGetter.getHeuristic(horizIdentifierName);
-    final BalancingHeuristic clusterBalancer = (BalancingHeuristic) HeuristicGetter.getHeuristic(balancerName);
+    // Retrieving horizontal heuristics
 
-    /// ===========================================================================================================
-    //
-    /// VERTICAL CLUSTERING
-    //
-    /// ===========================================================================================================
-    VerticalHeuristic vertiIdentifier = null;
-    if (verticalEnabled) {
-      vertiIdentifier = (VerticalHeuristic) HeuristicGetter.getHeuristic(vertiIdentifierName);
-      vertiIdentifier.initHeuristicParameters(algorithm, scenario, architecture, parameters);
+    final List<HorizontalHeuristic> horizIdentifiers = new ArrayList<>();
+    for (String name : horizIdentifierNames.split(",")) {
+      name = name.strip();
+      horizIdentifiers.add((HorizontalHeuristic) HeuristicGetter.getHeuristic(name));
     }
 
-    buildVerticalClusters(algorithm /* will be modified */, vertiIdentifier);
+    final BalancingHeuristic clusterBalancer = (BalancingHeuristic) HeuristicGetter.getHeuristic(balancerName);
+
+    // ===========================================================================================================
+    //
+    // VERTICAL CLUSTERING
+    //
+    // ===========================================================================================================
+    if (verticalEnabled) {
+      for (String name : vertiIdentifierNames.split(",")) {
+        name = name.strip();
+        final VerticalHeuristic vertiIdentifier = (VerticalHeuristic) HeuristicGetter.getHeuristic(name);
+        vertiIdentifier.initHeuristicParameters(algorithm, scenario, architecture, parameters);
+        buildVerticalClusters(algorithm /* will be modified */, vertiIdentifier);
+      }
+    }
 
     // Adding special actors for every hierarchical level of algorithm.
     // Can be useful to unlock memory reuse without passing by a SrDAG
@@ -115,9 +122,12 @@ public class ClusterIdentifier {
     /// ===========================================================================================================
     // It will modify the algorithm graph & return the created subgraphs list
 
-    horizIdentifier.initHeuristicParameters(algorithm, scenario, architecture, parameters);
-    final List<PiGraph> clusters1 = buildHorizontalClusters(algorithm /* will be modified */, architecture, scenario,
-        horizIdentifier, verbose);
+    final List<PiGraph> clusters1 = new ArrayList<>();
+    for (final HorizontalHeuristic horizIdentifier : horizIdentifiers) {
+      horizIdentifier.initHeuristicParameters(algorithm, scenario, architecture, parameters);
+      clusters1
+          .addAll(buildHorizontalClusters(algorithm /* modified */, architecture, scenario, horizIdentifier, verbose));
+    }
 
     // Adding special actors for every hierarchical level of algorithm.
     // Can be useful to unlock memory reuse without passing by a SrDAG
@@ -125,11 +135,11 @@ public class ClusterIdentifier {
 
     if (verbose && !clusters1.isEmpty()) {
       PreesmLogger.getLogger().info(
-          () -> "Cluster creation: building horizontal clusters with " + horizIdentifierName + " heuristic done.");
+          () -> "Cluster creation: building horizontal clusters with " + horizIdentifierNames + " heuristic done.");
       PreesmLogger.getLogger().info(() -> "Cluster creation: " + clusters1.size() + " created clusters with names "
           + clusters1.stream().map(c -> c.getName()).reduce((s1, s2) -> s1 + ", " + s2).get());
     } else if (verbose) {
-      PreesmLogger.getLogger().info(() -> "No clusters have been found with heuristic " + horizIdentifierName);
+      PreesmLogger.getLogger().info(() -> "No clusters have been found with heuristic " + horizIdentifierNames);
     }
 
     if (debug) {
@@ -256,18 +266,20 @@ public class ClusterIdentifier {
 
     /** 1. Exploring the children graphs, in a recursive way */
     for (final PiGraph subGraph : graph.getChildrenGraphs()) {
+      if (subGraph.isCluster()) {
+        continue;
+      }
       final var subClusterList = buildHorizontalClusters(subGraph, arch, scenario, heuristic, verbose);
       listClusters.addAll(subClusterList);
     }
 
-    /**
-     * 2. Seek for clusters within the graph. The first step is to choose an actor to start the cluster from : the
-     * "seed". The second step is to merge (un)direct neighbors of the seed, respecting the heuristic.
-     */
+    /** 2. Seek for clusters within the graph. */
+    // The first step is to choose an actor to start the cluster from : the "seed". The second step is to merge
+    // (un)direct neighbors of the seed, respecting the heuristic.
 
     // Actors of the graph
     final List<AbstractActor> actors = graph.getActors().stream()
-        .filter(a -> !(a instanceof DataInterface || a instanceof DelayActor)).toList();
+        .filter(a -> !(a instanceof DataInterface || a instanceof DelayActor || a instanceof PiGraph)).toList();
 
     // This map keeps track of all identified seeds and merged actors, so we don't iterate over them twice.
     final Set<AbstractActor> identifiedActors = new HashSet<>();
@@ -282,7 +294,6 @@ public class ClusterIdentifier {
       AbstractActor potentialSeed = null;
 
       /** 2.1. Identify a seed */
-
       // **Nested while loop** : Try to find a valid seed
       while (!seedFound && !graphIsFullySearched) {
 
@@ -313,7 +324,6 @@ public class ClusterIdentifier {
       }
 
       /** 2.1. identify mergeable actors according to the seed. */
-
       // They will all be (un)direct neighbors of the seed.
       final Set<AbstractActor> visited = new HashSet<>();
       final Set<AbstractActor> actorsToMerge = buildMergeList(potentialSeed, visited, identifiedActors, heuristic);
@@ -325,7 +335,6 @@ public class ClusterIdentifier {
       }
 
       /** 3. Merging of identified actors */
-
       // Mark the seed and the merged actors as identified
       identifiedActors.addAll(actorsToMerge);
       identifiedActors.add(potentialSeed);

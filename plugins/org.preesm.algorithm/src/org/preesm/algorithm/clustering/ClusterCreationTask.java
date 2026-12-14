@@ -33,8 +33,9 @@ import org.preesm.workflow.implement.AbstractWorkflowNodeImplementation;
                 + "has a delay, this won't apply to avoid bad behavior.") }),
 
       @Parameter(name = ClusterCreationTask.PARAM_HORIZONTAL_HEURISTIC,
-          description = "Name of which heuristic will be used to horizontally clusterize the graph. "
-              + "Every hierachical level of the graph will be explored.",
+          description = "Describe which heuristics horizontally clusterize the graph, and its subgraphs. "
+              + "Multiple heuristics can be used one after another. "
+              + "To indicate the use of heuristic X then Y, write 'X, Y' (for instance: URC, SRV)",
           values = { @Value(name = HeuristicGetter.URC_IDENTIFIER,
               effect = "The Unique Repetition Count (URC) regroups together the actors that are adjacent,form a chain, "
                   + "and have the same repetition rate. "),
@@ -163,7 +164,8 @@ public class ClusterCreationTask extends AbstractTaskImplementation {
   public Map<String, String> getDefaultParameters() {
     final Map<String, String> result = new HashMap<>();
     result.put(ClusterCreationTask.PARAM_VERTICAL_HEURISTIC, HeuristicGetter.NONE);
-    result.put(ClusterCreationTask.PARAM_HORIZONTAL_HEURISTIC, HeuristicGetter.URC_IDENTIFIER);
+    result.put(ClusterCreationTask.PARAM_HORIZONTAL_HEURISTIC,
+        HeuristicGetter.URC_IDENTIFIER + ", " + HeuristicGetter.SRV_IDENTIFIER);
     result.put(ClusterCreationTask.PARAM_BALANCING_HEURISTIC, HeuristicGetter.COMPLETE_BALANCING);
     result.put(ClusterCreationTask.PARAM_VERBOSE, "true");
     return result;
