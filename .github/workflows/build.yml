@@ -117,10 +117,6 @@ jobs:
               archive_name: windows-products
           }
           - {
-              os_name: macos-15-intel,
-              archive_name: mac-x86-products
-          }
-          - {
               os_name: macos-latest,
               archive_name: mac-aarch64-products
           }
@@ -165,6 +161,8 @@ jobs:
                 sudo apt update && sudo apt install -y libsdl2-dev libsdl2-ttf-dev
               elif [ "$RUNNER_OS" == "macOS" ]; then
                 brew install sdl2 sdl2_ttf
+              elif [ "$RUNNER_OS" == "Windows" ]; then
+                choco install unzip
               fi
 
       - name: Pull preesm-apps

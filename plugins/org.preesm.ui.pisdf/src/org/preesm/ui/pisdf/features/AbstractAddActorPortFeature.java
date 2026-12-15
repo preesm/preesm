@@ -220,6 +220,9 @@ public abstract class AbstractAddActorPortFeature extends AbstractCustomFeature 
       // Get the new Port and add it to the Graph
       final Port newPort = getNewPortW(portName, actor);
 
+      // Check and update port in actor refinement if applicable
+      newPort.updatePortRefinement();
+
       // Add graphical representation of this port
       addPictogramElement(pe, newPort);
 

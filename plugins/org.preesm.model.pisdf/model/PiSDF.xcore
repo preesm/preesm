@@ -926,17 +926,50 @@ class DelayActor extends NonExecutableActor, RefinementContainer {
 interface Port {
 	String name
 	op PortKind getKind()
-}
-
-abstract class DataPort extends Port, ExpressionHolder {
-	op Expression getPortRateExpression() {
-		return getExpression
-	}
+	op Direction getDirection()
 	op AbstractActor getContainingActor() {
 		if (eContainer() instanceof AbstractActor) {
 			return eContainer() as AbstractActor;
 		}
 		return null;
+	}
+	op void updatePortRefinement() {
+		if (!(this.getContainingActor() instanceof Actor)) {
+			return;
+		}
+
+		val Actor containingActor = this.getContainingActor() as Actor;
+
+		if (!(containingActor.getRefinement() instanceof CHeaderRefinement)) {
+			return;
+		}
+
+		val CHeaderRefinement cRef = containingActor.getRefinement() as CHeaderRefinement;
+
+		if (cRef === null) {
+			return;
+		}
+
+		val FunctionArgument fa = cRef.getLoopPrototype().getArgument(this.getName());
+
+		if (fa === null) {
+			return;
+		}
+
+		val Boolean isConfig = switch this.getKind() {
+			case CFG_INPUT: true
+			case CFG_OUTPUT: true
+			default: false
+		}
+
+		fa.setDirection(this.getDirection());
+		fa.setIsConfigurationParameter(isConfig);
+	}
+}
+
+abstract class DataPort extends Port, ExpressionHolder {
+	op Expression getPortRateExpression() {
+		return getExpression
 	}
 	PortMemoryAnnotation ^annotation
 	op Parameter[] getInputParameters() {
@@ -955,6 +988,9 @@ abstract class DataPort extends Port, ExpressionHolder {
 
 class DataInputPort extends DataPort {
 	refers Fifo incomingFifo opposite targetPort
+	op Direction getDirection() {
+		return Direction.IN
+	}
 	op PortKind getKind() {
 		return PortKind.DATA_INPUT
 	}
@@ -968,6 +1004,9 @@ class DataInputPort extends DataPort {
 
 class DataOutputPort extends DataPort {
 	refers Fifo outgoingFifo opposite sourcePort
+		op Direction getDirection() {
+		return Direction.OUT
+	}
 	op PortKind getKind() {
 		return PortKind.DATA_OUTPUT
 	}
@@ -982,6 +1021,9 @@ class DataOutputPort extends DataPort {
 class ConfigInputPort extends Port {
 	refers Dependency incomingDependency opposite getter
 	container Configurable configurable opposite configInputPorts
+		op Direction getDirection() {
+		return Direction.IN
+	}
 	op PortKind getKind() {
 		return PortKind.CFG_INPUT
 	}
@@ -991,6 +1033,9 @@ class ConfigOutputPort extends DataOutputPort, ISetter {
 	op boolean isLocallyStatic() {
 		// config output ports are never considered static
 		return false
+	}
+	op Direction getDirection() {
+		return Direction.OUT
 	}
 	op PortKind getKind() {
 		return PortKind.CFG_OUTPUT
@@ -1294,6 +1339,10 @@ class FunctionPrototype {
 	}
 	op boolean isCPP() {
 		return isCPPdefinition || arguments.exists[isCPPdefinition]
+	}
+	// Return null if not found
+	op FunctionArgument getArgument(String argName) {
+		arguments.findFirst[it.name.equals(argName)]
 	}
 }
 
