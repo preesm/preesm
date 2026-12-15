@@ -62,11 +62,11 @@ import org.preesm.model.pisdf.FunctionPrototype;
 import org.preesm.model.pisdf.InitActor;
 import org.preesm.model.pisdf.PersistenceLevel;
 import org.preesm.model.pisdf.PiSDFRefinement;
+import org.preesm.model.pisdf.Port;
 import org.preesm.model.pisdf.RefinementContainer;
 import org.preesm.model.pisdf.check.RefinementChecker;
 import org.preesm.model.pisdf.factory.PiMMUserFactory;
 import org.preesm.model.pisdf.header.parser.HeaderParser;
-import org.preesm.model.pisdf.statictools.PiMMHelper;
 import org.preesm.ui.pisdf.util.PiMMUtil;
 import org.preesm.ui.utils.FileUtils;
 
@@ -334,7 +334,7 @@ public class SetActorRefinementFeature extends AbstractCustomFeature {
 
     // Check and update port in actor refinement if applicable
     if (refinementcont instanceof final Actor actor) {
-      actor.getAllPorts().forEach(PiMMHelper::updatePortRefinement);
+      actor.getAllPorts().forEach(Port::updatePortRefinement);
     }
   }
 

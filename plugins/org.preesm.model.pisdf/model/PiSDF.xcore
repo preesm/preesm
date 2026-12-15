@@ -933,6 +933,38 @@ interface Port {
 		}
 		return null;
 	}
+	op void updatePortRefinement() {
+		if (!(this.getContainingActor() instanceof Actor)) {
+			return;
+		}
+
+		val Actor containingActor = this.getContainingActor() as Actor;
+
+		if (!(containingActor.getRefinement() instanceof CHeaderRefinement)) {
+			return;
+		}
+
+		val CHeaderRefinement cRef = containingActor.getRefinement() as CHeaderRefinement;
+
+		if (cRef === null) {
+			return;
+		}
+
+		val FunctionArgument fa = cRef.getLoopPrototype().getArgument(this.getName());
+
+		if (fa === null) {
+			return;
+		}
+
+		val Boolean isConfig = switch this.getKind() {
+			case CFG_INPUT: true
+			case CFG_OUTPUT: true
+			default: false
+		}
+
+		fa.setDirection(this.getDirection());
+		fa.setIsConfigurationParameter(isConfig);
+	}
 }
 
 abstract class DataPort extends Port, ExpressionHolder {
