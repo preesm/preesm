@@ -11,7 +11,6 @@ import org.preesm.codegen.model.CoreBlock
 import org.preesm.codegen.model.LoopBlock
 import org.preesm.codegen.model.SubBuffer
 import org.preesm.codegen.model.Variable
-import org.preesm.model.pisdf.util.CHeaderUsedLocator
 import org.preesm.commons.files.PreesmResourcesHelper
 import java.util.Arrays
 import org.preesm.commons.exceptions.PreesmRuntimeException
