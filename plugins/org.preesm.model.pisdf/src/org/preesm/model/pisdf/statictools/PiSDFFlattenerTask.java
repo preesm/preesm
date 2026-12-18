@@ -91,7 +91,7 @@ public class PiSDFFlattenerTask extends AbstractTaskImplementation {
     final String paramOptim = parameters.getOrDefault(OPTIM_CHOICE, Boolean.toString(DEFAULT_OPTIM));
 
     // Flatten the graph
-    final PiGraph result = PiSDFFlattener2.flatten(graph, Boolean.parseBoolean(paramOptim));
+    final PiGraph result = PiSDFFlattener.flatten(graph, Boolean.parseBoolean(paramOptim));
 
     final Map<String, Object> output = new LinkedHashMap<>();
     output.put(AbstractWorkflowNodeImplementation.KEY_PI_GRAPH, result);
