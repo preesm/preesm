@@ -45,12 +45,9 @@ import org.eclipse.core.runtime.IProgressMonitor;
 import org.preesm.algorithm.mapping.model.Mapping;
 import org.preesm.algorithm.memalloc.model.Allocation;
 import org.preesm.algorithm.schedule.model.Schedule;
-import org.preesm.algorithm.synthesis.communications.ICommunicationInserter;
-import org.preesm.algorithm.synthesis.communications.OptimizedCommunicationInserter;
 import org.preesm.algorithm.synthesis.memalloc.IMemoryAllocation;
 import org.preesm.algorithm.synthesis.memalloc.LegacyMemoryAllocation;
 import org.preesm.algorithm.synthesis.memalloc.SimpleMemoryAllocation;
-import org.preesm.algorithm.synthesis.schedule.ScheduleOrderManager;
 import org.preesm.algorithm.synthesis.schedule.algos.ChocoScheduler;
 import org.preesm.algorithm.synthesis.schedule.algos.IScheduler;
 import org.preesm.algorithm.synthesis.schedule.algos.LegacyListScheduler;
@@ -120,14 +117,9 @@ public class PreesmSynthesisTask extends AbstractTaskImplementation {
     final IScheduler scheduler = selectScheduler(schedulerName);
     final IMemoryAllocation alloc = selectAllocation(allocationName);
 
+    // The scheduling step adds the needed communication actors
     PreesmLogger.getLogger().log(Level.INFO, () -> " -- Scheduling - " + schedulerName);
-    final SynthesisResult scheduleAndMap = scheduler.scheduleAndMap(algorithm, architecture, scenario);
-
-    final ScheduleOrderManager scheduleOM = new ScheduleOrderManager(algorithm, scheduleAndMap.schedule);
-
-    PreesmLogger.getLogger().log(Level.INFO, " -- Insert communication");
-    final ICommunicationInserter comIns = new OptimizedCommunicationInserter(scheduleOM);
-    comIns.insertCommunications(algorithm, architecture, scenario, scheduleAndMap.schedule, scheduleAndMap.mapping);
+    final SynthesisResult scheduleAndMap = scheduler.scheduleAndMap(algorithm, architecture, scenario, null);
 
     PreesmLogger.getLogger().log(Level.INFO, () -> " -- Allocating Memory - " + allocationName);
     try {
@@ -136,8 +128,8 @@ public class PreesmSynthesisTask extends AbstractTaskImplementation {
       throw new PreesmSynthesisException(
           "Cannot perform the memory allocation since not all fifo types have a defined size.", e);
     }
-    final Allocation memalloc = alloc.allocateMemory(algorithm, architecture, scenario, scheduleAndMap.schedule,
-        scheduleAndMap.mapping);
+    final Allocation memalloc = (Allocation) alloc.allocateMemory(algorithm, architecture, scenario,
+        scheduleAndMap.schedule, scheduleAndMap.mapping);
 
     final Map<String, Object> outputs = new LinkedHashMap<>();
     outputs.put("Schedule", scheduleAndMap.schedule);

@@ -240,7 +240,7 @@ public abstract class PiBRV {
               "The output interface [%s] does not correspond to its source total production (%d vs %d).",
               out.getVertexPath(), cons, tmp);
           if (higherProd) {
-            message += " A Roundbuffer will be added in SRDAG.";
+            message += " A Roundbuffer will be added.";
           } else {
             message += String.format(" Scaling factor (>= x%d) is needed.", scaleScaleFactor);
           }
@@ -302,7 +302,7 @@ public abstract class PiBRV {
               "The input interface [%s] does not correspond to its target total production (%d vs %d).",
               in.getVertexPath(), prod, tmp);
           if (higherCons) {
-            message += " A Broadcast will be added in SRDAG.";
+            message += " A Broadcast will be added.";
           } else {
             message += String.format(" Scaling factor (>= x%d) is needed.", scaleScaleFactor);
           }
